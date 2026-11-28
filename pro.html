@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta a Ledesma 3D</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
+<style>
+:root{--blue:#2f7bff;--cyan:#38d6ff;--glass:rgba(9,15,28,.74);--edge:rgba(255,255,255,.16);--ink:#f3f6fb;--muted:#a9b6cc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050912;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+#map{position:absolute;inset:0}
+.mapboxgl-ctrl-logo,.mapboxgl-ctrl-attrib{opacity:.55}
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#hud{position:absolute;left:4%;right:4%;top:3.2%;display:grid;gap:14px}
+#top{display:flex;justify-content:space-between;align-items:flex-end;padding:22px 28px}
+.date{font:600 22px Inter;color:var(--muted);letter-spacing:.02em}
+#clock{font:700 118px/0.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kmw{text-align:right}
+#km{font:700 64px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.kml{font:600 20px Inter;color:var(--muted)}
+#row{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px}
+.cell{padding:16px 22px}
+.cell .l{font:600 18px Inter;color:var(--muted)}
+.cell .v{font:700 40px/1.08 "Barlow Condensed",sans-serif}
+.gauge{height:12px;border-radius:7px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}
+.gauge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#7ee787)}
+#bottom{position:absolute;left:4%;right:4%;bottom:3%;display:grid;gap:14px}
+#call{padding:22px 26px;border-left:10px solid var(--blue);opacity:0;transform:translateY(16px)}
+#call .tag{display:inline-block;font:700 20px "Barlow Condensed";letter-spacing:.06em;padding:3px 12px;border-radius:8px;background:var(--blue);color:#fff;margin-right:10px}
+#call .meta{font:600 22px Inter;color:var(--muted)}
+#call .tt{font:700 50px/1.05 "Barlow Condensed";margin:8px 0 6px}
+#call ul{margin:0;padding-left:26px;font:400 25px/1.38 Inter}
+#prog{padding:18px 24px 16px}
+.track{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.14)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.tick{position:absolute;top:-6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:3px solid #fff;background:#0b1222}
+.tick.on{background:var(--cyan)}
+.ends{display:flex;justify-content:space-between;font:600 19px Inter;color:var(--muted);margin-top:12px}
+#mini{position:absolute;right:4%;top:21%;width:170px;height:300px;padding:10px}
+#mini svg{width:100%;height:100%}
+.pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.pin b{font:700 26px "Barlow Condensed";background:rgba(9,15,28,.82);border:1px solid var(--edge);color:#fff;padding:4px 14px;border-radius:12px;white-space:nowrap}
+.pin small{display:block;font:600 16px Inter;color:#b9e8ff}
+.pin i{width:3px;height:34px;background:linear-gradient(#fff,rgba(255,255,255,0))}
+.pin u{width:18px;height:18px;border-radius:50%;border:4px solid #fff;margin-top:-4px;text-decoration:none}
+.toll b{font-size:20px;padding:2px 10px;background:rgba(23,70,160,.9)}
+#car{width:64px;height:64px;pointer-events:none}
+#ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;opacity:0;background:radial-gradient(ellipse at center,rgba(5,9,18,.55),rgba(5,9,18,.88))}
+#ov h1{font:700 150px/0.95 "Barlow Condensed";margin:0 0 18px;letter-spacing:-.01em}
+#ov h1 span{color:var(--cyan)}
+#ov p{font:600 40px/1.35 Inter;margin:6px 0;color:#dbe7ff}
+#ov .line{width:220px;height:6px;border-radius:3px;margin:26px auto;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+body.hz #hud{left:2.5%;right:auto;width:34%;top:4%}
+body.hz #row{grid-template-columns:1fr 1fr}
+body.hz #row .cell:first-child{grid-column:1/-1}
+body.hz #bottom{left:2.5%;right:2.5%;bottom:4%}
+body.hz #call{width:44%;justify-self:start}
+body.hz #mini{right:2.5%;top:4%;bottom:auto}
+body.hz #ov h1{font-size:130px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="hud">
+  <div id="top" class="panel">
+    <div><div class="date">Jueves 25 de diciembre</div><div id="clock">06:00</div></div>
+    <div class="kmw"><div id="km">0 km</div><div class="kml">de 1.161 km</div></div>
+  </div>
+  <div id="row">
+    <div class="cell panel"><div class="l">Provincia</div><div class="v" id="prov">Córdoba</div></div>
+    <div class="cell panel"><div class="l">Al volante</div><div class="v" id="drv">Evelin</div></div>
+    <div class="cell panel"><div class="l">Tanque</div><div class="v" id="tank">100%</div><div class="gauge"><i id="tankb"></i></div></div>
+  </div>
+</div>
+<div id="mini" class="panel"><svg id="minisvg"></svg></div>
+<div id="bottom">
+  <div id="call" class="panel"></div>
+  <div id="prog" class="panel">
+    <div class="track" id="track"><div class="fill" id="fill"></div></div>
+    <div class="ends"><span>Río Cuarto</span><span id="nextLbl">Próxima: Jesús María</span><span>Ledesma</span></div>
+  </div>
+</div>
+<div id="ov"></div>
+
+<script>
+{
+const qs = new URLSearchParams(location.search);
+const TOKEN = qs.get('token') || '';
+const FMT = qs.get('fmt') || 'v';
+if (FMT === 'h') document.body.classList.add('hz');
+const PROV = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Entre Ríos"},"geometry":{"type":"Polygon","coordinates":[[[-58.097,-32.281],[-58.223,-32.534],[-58.138,-32.9],[-58.147,-33.05],[-58.204,-33.092],[-58.43,-33.103],[-58.412,-33.298],[-58.507,-33.406],[-58.549,-33.683],[-58.439,-33.98],[-58.639,-34.049],[-59.032,-33.83],[-59.231,-33.798],[-59.269,-33.721],[-59.393,-33.739],[-59.521,-33.655],[-59.603,-33.678],[-59.772,-33.611],[-60.495,-33.122],[-60.675,-32.847],[-60.767,-32.578],[-60.662,-32.069],[-60.72,-31.922],[-60.648,-31.716],[-60.414,-31.674],[-60.164,-31.442],[-59.72,-30.831],[-59.622,-30.575],[-59.662,-30.337],[-59.389,-30.306],[-59.241,-30.343],[-59.005,-30.204],[-58.876,-30.227],[-58.587,-30.153],[-58.23,-30.253],[-58.068,-30.421],[-57.987,-30.604],[-57.802,-30.773],[-57.807,-30.908],[-57.912,-30.947],[-57.855,-31.059],[-57.905,-31.241],[-58.075,-31.475],[-57.987,-31.554],[-57.989,-31.643],[-58.059,-31.811],[-58.203,-31.893],[-58.145,-32.018],[-58.187,-32.153],[-58.097,-32.281]]]}},{"type":"Feature","properties":{"name":"Salta"},"geometry":{"type":"Polygon","coordinates":[[[-67.251,-23.733],[-66.675,-24.199],[-66.504,-24.237],[-66.388,-24.141],[-66.352,-24.041],[-66.338,-23.724],[-66.407,-23.519],[-66.378,-23.391],[-66.257,-23.391],[-65.992,-23.534],[-66.0,-23.941],[-65.759,-24.077],[-65.752,-24.175],[-65.58,-24.408],[-65.277,-24.502],[-65.165,-24.454],[-64.922,-24.6],[-64.828,-24.455],[-64.618,-24.614],[-64.503,-24.481],[-64.298,-24.402],[-64.177,-24.241],[-64.183,-23.526],[-64.367,-23.51],[-64.438,-23.62],[-64.66,-23.455],[-64.869,-23.496],[-64.953,-23.308],[-65.037,-23.266],[-65.013,-23.034],[-65.227,-22.951],[-65.286,-22.732],[-65.265,-22.638],[-65.345,-22.588],[-65.19,-22.098],[-65.02,-22.097],[-64.587,-22.213],[-64.543,-22.275],[-64.572,-22.343],[-64.428,-22.542],[-64.454,-22.643],[-64.356,-22.752],[-64.325,-22.872],[-64.251,-22.541],[-63.933,-22.002],[-63.74,-22.051],[-63.639,-21.997],[-62.804,-22.004],[-62.783,-22.131],[-62.625,-22.247],[-62.625,-22.305],[-62.341,-22.472],[-62.334,-24.403],[-63.399,-25.659],[-63.924,-25.652],[-64.192,-25.58],[-64.486,-26.22],[-64.767,-26.211],[-64.946,-26.274],[-65.253,-26.172],[-65.314,-26.076],[-65.442,-26.12],[-65.665,-26.075],[-65.719,-26.299],[-66.054,-26.253],[-66.209,-26.166],[-66.399,-26.387],[-66.533,-26.26],[-66.816,-25.812],[-66.81,-25.73],[-66.746,-25.677],[-66.571,-25.667],[-66.495,-25.609],[-66.469,-25.48],[-66.56,-25.272],[-67.807,-25.283],[-68.496,-25.16],[-68.367,-25.123],[-68.473,-24.908],[-68.578,-24.809],[-68.496,-24.602],[-68.452,-24.629],[-68.398,-24.501],[-68.327,-24.498],[-68.244,-24.385],[-67.362,-24.03],[-67.251,-23.733]]]}},{"type":"Feature","properties":{"name":"Jujuy"},"geometry":{"type":"Polygon","coordinates":[[[-67.248,-23.723],[-67.014,-23.001],[-67.194,-22.822],[-67.027,-22.639],[-67.033,-22.525],[-66.785,-22.428],[-66.736,-22.225],[-66.308,-22.077],[-66.222,-21.787],[-66.094,-21.833],[-66.047,-21.918],[-65.933,-21.945],[-65.775,-22.105],[-65.19,-22.098],[-65.345,-22.588],[-65.265,-22.638],[-65.287,-22.723],[-65.231,-22.945],[-65.017,-23.027],[-65.041,-23.257],[-64.953,-23.308],[-64.875,-23.494],[-64.66,-23.455],[-64.438,-23.62],[-64.367,-23.51],[-64.189,-23.513],[-64.159,-24.184],[-64.298,-24.402],[-64.503,-24.481],[-64.609,-24.611],[-64.828,-24.455],[-64.936,-24.598],[-65.165,-24.454],[-65.277,-24.502],[-65.587,-24.403],[-65.752,-24.175],[-65.759,-24.077],[-66.0,-23.941],[-65.987,-23.543],[-66.17,-23.421],[-66.378,-23.391],[-66.407,-23.519],[-66.338,-23.724],[-66.352,-24.041],[-66.388,-24.141],[-66.504,-24.237],[-66.675,-24.199],[-67.248,-23.723]]]}},{"type":"Feature","properties":{"name":"Formosa"},"geometry":{"type":"Polygon","coordinates":[[[-62.341,-22.472],[-61.992,-22.998],[-61.769,-23.166],[-61.733,-23.243],[-61.516,-23.345],[-61.501,-23.408],[-61.11,-23.607],[-61.119,-23.666],[-61.006,-23.805],[-60.337,-24.016],[-60.034,-24.007],[-59.466,-24.354],[-59.341,-24.488],[-58.809,-24.777],[-58.473,-24.851],[-58.336,-24.992],[-58.224,-24.941],[-57.984,-25.074],[-57.871,-25.085],[-57.754,-25.181],[-57.558,-25.444],[-57.575,-25.564],[-57.775,-25.702],[-57.74,-25.722],[-57.821,-25.778],[-57.802,-25.831],[-57.875,-25.876],[-57.851,-25.908],[-57.906,-25.969],[-57.873,-26.01],[-58.087,-26.127],[-58.124,-26.202],[-58.151,-26.181],[-58.106,-26.24],[-58.17,-26.27],[-58.213,-26.419],[-58.179,-26.651],[-58.236,-26.65],[-58.248,-26.758],[-58.34,-26.809],[-58.316,-26.874],[-58.458,-26.834],[-58.57,-26.695],[-58.982,-26.39],[-59.152,-26.296],[-59.347,-26.34],[-59.42,-26.184],[-59.663,-26.132],[-59.674,-26.014],[-60.039,-25.697],[-60.178,-25.665],[-60.239,-25.495],[-60.5,-25.21],[-60.645,-25.165],[-61.076,-24.895],[-61.209,-24.666],[-61.444,-24.624],[-61.776,-24.342],[-62.339,-24.121],[-62.341,-22.472]]]}},{"type":"Feature","properties":{"name":"Chaco"},"geometry":{"type":"Polygon","coordinates":[[[-58.375,-26.888],[-58.475,-26.938],[-58.512,-27.06],[-58.545,-27.041],[-58.565,-27.116],[-58.653,-27.156],[-58.604,-27.316],[-58.887,-27.479],[-58.816,-27.717],[-58.865,-27.999],[-61.71,-28.0],[-61.711,-26.147],[-61.754,-25.661],[-63.399,-25.659],[-62.334,-24.403],[-62.339,-24.121],[-61.776,-24.342],[-61.444,-24.624],[-61.209,-24.666],[-61.076,-24.895],[-60.645,-25.165],[-60.5,-25.21],[-60.239,-25.495],[-60.178,-25.665],[-60.039,-25.697],[-59.674,-26.014],[-59.663,-26.132],[-59.42,-26.184],[-59.347,-26.34],[-59.152,-26.296],[-58.954,-26.406],[-58.375,-26.888]]]}},{"type":"Feature","properties":{"name":"Corrientes"},"geometry":{"type":"Polygon","coordinates":[[[-58.511,-27.278],[-57.944,-27.275],[-57.5,-27.415],[-57.5,-30.137],[-57.634,-30.184],[-57.653,-30.329],[-57.877,-30.515],[-57.809,-30.747],[-57.987,-30.604],[-58.068,-30.421],[-58.261,-30.231],[-58.63,-30.152],[-58.876,-30.227],[-59.005,-30.204],[-59.241,-30.343],[-59.389,-30.306],[-59.662,-30.337],[-59.669,-30.294],[-59.595,-30.049],[-59.673,-29.847],[-59.591,-29.615],[-59.583,-29.378],[-59.511,-29.208],[-59.197,-29.022],[-59.087,-28.627],[-59.088,-28.175],[-58.895,-28.071],[-58.842,-27.916],[-58.816,-27.717],[-58.887,-27.479],[-58.511,-27.278]]]}},{"type":"Feature","properties":{"name":"Catamarca"},"geometry":{"type":"Polygon","coordinates":[[[-68.33,-27.045],[-68.305,-26.898],[-68.57,-26.551],[-68.595,-26.457],[-68.575,-26.304],[-68.409,-26.144],[-68.61,-25.474],[-68.496,-25.16],[-67.807,-25.283],[-66.555,-25.275],[-66.469,-25.48],[-66.495,-25.609],[-66.799,-25.718],[-66.803,-25.859],[-66.411,-26.383],[-66.225,-26.171],[-66.157,-26.17],[-66.054,-26.253],[-66.152,-26.538],[-65.852,-26.73],[-65.884,-26.94],[-66.195,-27.319],[-65.982,-27.394],[-65.929,-27.654],[-65.851,-27.78],[-65.703,-27.818],[-65.571,-28.05],[-65.349,-27.863],[-65.169,-27.91],[-65.072,-28.424],[-65.18,-28.645],[-65.093,-28.721],[-65.035,-29.293],[-64.882,-29.557],[-64.962,-29.61],[-64.943,-29.878],[-65.138,-30.063],[-65.402,-30.14],[-65.729,-29.502],[-65.792,-29.25],[-66.122,-28.971],[-66.362,-28.855],[-66.338,-28.736],[-66.465,-28.631],[-66.496,-28.499],[-66.584,-28.404],[-66.976,-28.267],[-67.187,-28.356],[-67.704,-28.339],[-67.824,-28.382],[-67.914,-28.249],[-67.932,-28.124],[-68.092,-28.154],[-68.442,-27.999],[-68.442,-27.743],[-68.85,-27.793],[-69.134,-27.772],[-69.017,-27.46],[-68.931,-27.395],[-68.814,-27.12],[-68.719,-27.107],[-68.586,-27.163],[-68.518,-27.077],[-68.33,-27.045]]]}},{"type":"Feature","properties":{"name":"La Rioja"},"geometry":{"type":"Polygon","coordinates":[[[-69.412,-28.203],[-69.303,-28.0],[-69.19,-27.951],[-69.134,-27.772],[-68.85,-27.793],[-68.499,-27.736],[-68.429,-27.76],[-68.442,-27.999],[-68.092,-28.154],[-67.932,-28.124],[-67.914,-28.249],[-67.824,-28.382],[-67.704,-28.339],[-67.187,-28.356],[-66.976,-28.267],[-66.584,-28.404],[-66.518,-28.468],[-66.465,-28.631],[-66.336,-28.741],[-66.362,-28.855],[-66.122,-28.971],[-65.792,-29.25],[-65.729,-29.502],[-65.402,-30.14],[-65.767,-31.096],[-65.76,-31.885],[-66.054,-31.871],[-66.374,-31.934],[-66.731,-31.877],[-66.837,-31.747],[-66.854,-31.636],[-67.049,-31.523],[-67.104,-31.354],[-67.06,-31.082],[-67.115,-31.039],[-67.084,-30.892],[-67.192,-30.714],[-67.566,-30.38],[-67.635,-30.248],[-68.335,-29.687],[-68.701,-29.602],[-69.013,-29.622],[-68.942,-29.311],[-69.004,-29.15],[-68.913,-29.002],[-69.103,-28.778],[-69.19,-28.594],[-69.473,-28.426],[-69.654,-28.401],[-69.491,-28.198],[-69.412,-28.203]]]}},{"type":"Feature","properties":{"name":"San Juan"},"geometry":{"type":"Polygon","coordinates":[[[-69.973,-30.089],[-69.916,-29.806],[-70.041,-29.298],[-69.911,-29.143],[-69.804,-29.099],[-69.803,-28.94],[-69.733,-28.794],[-69.753,-28.673],[-69.678,-28.574],[-69.654,-28.401],[-69.473,-28.426],[-69.162,-28.621],[-69.103,-28.778],[-68.909,-29.014],[-68.999,-29.118],[-69.0,-29.233],[-68.942,-29.311],[-69.017,-29.618],[-68.701,-29.602],[-68.335,-29.687],[-67.635,-30.248],[-67.566,-30.38],[-67.192,-30.714],[-67.084,-30.892],[-67.115,-31.039],[-67.06,-31.082],[-67.104,-31.354],[-67.049,-31.523],[-66.854,-31.636],[-66.837,-31.747],[-66.731,-31.877],[-67.367,-31.858],[-67.393,-32.262],[-67.493,-32.213],[-67.832,-32.239],[-68.056,-32.068],[-68.394,-32.15],[-68.69,-32.335],[-68.886,-32.337],[-68.922,-32.076],[-69.039,-32.071],[-69.175,-31.956],[-69.292,-32.054],[-69.448,-32.053],[-69.608,-32.12],[-69.662,-32.258],[-69.981,-32.305],[-70.31,-32.288],[-70.387,-32.042],[-70.285,-32.047],[-70.244,-31.942],[-70.475,-31.82],[-70.59,-31.568],[-70.569,-31.304],[-70.48,-31.097],[-70.409,-31.15],[-70.34,-31.042],[-70.267,-31.036],[-70.339,-30.938],[-70.217,-30.515],[-70.144,-30.44],[-70.173,-30.365],[-70.03,-30.397],[-69.903,-30.313],[-69.836,-30.162],[-69.881,-30.1],[-69.973,-30.089]]]}},{"type":"Feature","properties":{"name":"Mendoza"},"geometry":{"type":"Polygon","coordinates":[[[-70.01,-33.299],[-70.109,-33.17],[-70.111,-33.038],[-70.042,-32.993],[-70.0,-32.877],[-70.156,-32.738],[-70.181,-32.608],[-70.138,-32.569],[-70.245,-32.404],[-70.244,-32.31],[-69.662,-32.258],[-69.608,-32.12],[-69.448,-32.053],[-69.292,-32.054],[-69.175,-31.956],[-69.039,-32.071],[-68.922,-32.076],[-68.886,-32.337],[-68.69,-32.335],[-68.394,-32.15],[-68.056,-32.068],[-67.832,-32.239],[-67.493,-32.213],[-67.393,-32.262],[-67.192,-32.761],[-67.227,-32.916],[-67.152,-33.429],[-66.93,-33.838],[-66.747,-34.064],[-66.759,-34.185],[-66.821,-34.229],[-66.813,-34.385],[-66.738,-34.615],[-66.546,-34.925],[-66.505,-35.124],[-66.522,-35.5],[-70.412,-35.5],[-70.472,-35.379],[-70.44,-35.332],[-70.579,-35.26],[-70.387,-35.167],[-70.277,-34.798],[-70.316,-34.746],[-70.068,-34.415],[-70.058,-34.291],[-69.829,-34.233],[-69.914,-33.772],[-69.86,-33.726],[-69.879,-33.558],[-69.788,-33.379],[-69.837,-33.266],[-69.941,-33.243],[-70.01,-33.299]]]}},{"type":"Feature","properties":{"name":"Buenos Aires"},"geometry":{"type":"Polygon","coordinates":[[[-63.386,-35.499],[-63.382,-34.58],[-63.34,-34.38],[-61.711,-34.377],[-60.963,-33.677],[-60.91,-33.564],[-60.672,-33.577],[-60.567,-33.64],[-60.476,-33.622],[-60.341,-33.346],[-60.278,-33.306],[-60.294,-33.257],[-59.641,-33.671],[-59.521,-33.655],[-59.393,-33.739],[-59.269,-33.721],[-59.231,-33.798],[-59.032,-33.83],[-58.639,-34.049],[-58.403,-34.026],[-58.379,-34.188],[-58.46,-34.273],[-58.57,-34.288],[-58.455,-34.366],[-58.511,-34.436],[-58.474,-34.522],[-58.538,-34.567],[-58.542,-34.71],[-58.444,-34.775],[-58.315,-34.657],[-57.5,-35.033],[-57.5,-35.5],[-63.386,-35.499]]]}},{"type":"Feature","properties":{"name":"Ciudad de Buenos Aires"},"geometry":{"type":"Polygon","coordinates":[[[-58.452,-34.534],[-58.315,-34.657],[-58.444,-34.775],[-58.561,-34.654],[-58.538,-34.567],[-58.452,-34.534]]]}},{"type":"Feature","properties":{"name":"Santa Fe"},"geometry":{"type":"Polygon","coordinates":[[[-58.865,-27.999],[-58.92,-28.095],[-59.088,-28.175],[-59.087,-28.627],[-59.197,-29.022],[-59.511,-29.208],[-59.583,-29.378],[-59.591,-29.615],[-59.673,-29.847],[-59.595,-30.049],[-59.669,-30.294],[-59.615,-30.463],[-59.661,-30.736],[-60.164,-31.442],[-60.414,-31.674],[-60.648,-31.716],[-60.72,-31.922],[-60.662,-32.069],[-60.767,-32.578],[-60.552,-33.061],[-60.276,-33.278],[-60.467,-33.612],[-60.567,-33.64],[-60.672,-33.577],[-60.91,-33.564],[-60.963,-33.677],[-61.711,-34.377],[-62.854,-34.382],[-61.92,-33.114],[-61.763,-33.0],[-61.735,-32.812],[-61.894,-32.659],[-61.866,-32.586],[-61.914,-32.463],[-62.015,-32.386],[-62.078,-32.244],[-62.219,-32.139],[-62.184,-31.963],[-62.238,-31.731],[-62.122,-31.609],[-61.857,-30.731],[-62.134,-30.417],[-61.71,-28.0],[-58.865,-27.999]]]}},{"type":"Feature","properties":{"name":"Tucumán"},"geometry":{"type":"Polygon","coordinates":[[[-65.653,-26.076],[-65.442,-26.12],[-65.314,-26.076],[-65.253,-26.172],[-64.946,-26.274],[-64.767,-26.211],[-64.486,-26.22],[-64.483,-26.291],[-64.524,-26.447],[-64.501,-26.678],[-64.581,-26.677],[-64.622,-26.792],[-64.674,-26.805],[-64.88,-27.309],[-65.064,-27.472],[-64.97,-27.514],[-65.069,-27.601],[-64.999,-27.778],[-65.091,-27.899],[-65.228,-27.924],[-65.349,-27.863],[-65.558,-28.054],[-65.665,-27.945],[-65.703,-27.818],[-65.851,-27.78],[-65.929,-27.654],[-65.982,-27.394],[-66.195,-27.319],[-65.884,-26.94],[-65.851,-26.753],[-65.873,-26.699],[-66.152,-26.538],[-66.1,-26.322],[-66.054,-26.253],[-65.712,-26.295],[-65.653,-26.076]]]}},{"type":"Feature","properties":{"name":"Santiago del Estero"},"geometry":{"type":"Polygon","coordinates":[[[-61.754,-25.661],[-61.711,-26.147],[-61.71,-28.0],[-62.087,-30.157],[-62.288,-29.777],[-63.384,-29.771],[-63.463,-29.655],[-63.808,-29.65],[-64.028,-29.545],[-64.049,-29.473],[-64.254,-29.424],[-64.882,-29.557],[-65.035,-29.293],[-65.093,-28.721],[-65.18,-28.645],[-65.072,-28.424],[-65.169,-27.91],[-65.073,-27.89],[-64.999,-27.778],[-65.069,-27.601],[-64.97,-27.514],[-65.064,-27.472],[-64.88,-27.309],[-64.674,-26.805],[-64.622,-26.792],[-64.581,-26.677],[-64.501,-26.678],[-64.524,-26.447],[-64.479,-26.186],[-64.212,-25.604],[-63.924,-25.652],[-61.754,-25.661]]]}},{"type":"Feature","properties":{"name":"San Luis"},"geometry":{"type":"Polygon","coordinates":[[[-65.087,-35.5],[-66.522,-35.5],[-66.505,-35.124],[-66.546,-34.925],[-66.738,-34.615],[-66.813,-34.385],[-66.821,-34.229],[-66.759,-34.185],[-66.747,-34.064],[-66.93,-33.838],[-67.152,-33.429],[-67.227,-32.916],[-67.192,-32.761],[-67.39,-32.304],[-67.367,-31.858],[-66.374,-31.934],[-66.054,-31.871],[-65.672,-31.886],[-65.311,-32.061],[-65.245,-32.125],[-65.19,-32.328],[-64.923,-32.299],[-64.883,-32.62],[-65.015,-32.948],[-65.032,-33.111],[-65.132,-33.205],[-65.087,-33.962],[-65.087,-35.5]]]}},{"type":"Feature","properties":{"name":"La Pampa"},"geometry":{"type":"Polygon","coordinates":[[[-65.087,-35.002],[-63.384,-35.002],[-63.386,-35.5],[-65.087,-35.5],[-65.087,-35.002]]]}},{"type":"Feature","properties":{"name":"Córdoba"},"geometry":{"type":"Polygon","coordinates":[[[-62.134,-30.417],[-61.857,-30.731],[-62.122,-31.609],[-62.236,-31.72],[-62.184,-31.963],[-62.219,-32.139],[-61.917,-32.459],[-61.866,-32.586],[-61.894,-32.659],[-61.742,-32.797],[-61.78,-33.03],[-61.92,-33.114],[-62.854,-34.382],[-63.34,-34.38],[-63.374,-34.414],[-63.384,-35.002],[-65.087,-35.002],[-65.132,-33.205],[-65.032,-33.111],[-65.015,-32.948],[-64.883,-32.62],[-64.919,-32.308],[-65.19,-32.328],[-65.245,-32.125],[-65.311,-32.061],[-65.641,-31.893],[-65.76,-31.885],[-65.767,-31.096],[-65.402,-30.14],[-65.138,-30.063],[-64.943,-29.878],[-64.951,-29.579],[-64.254,-29.424],[-64.049,-29.473],[-64.028,-29.545],[-63.808,-29.65],[-63.463,-29.655],[-63.384,-29.771],[-62.288,-29.777],[-62.087,-30.157],[-62.134,-30.417]]]}}]};
+const FALLBACK = [[-64.349323,-33.123203],[-64.349687,-33.124143],[-64.352638,-33.123459],[-64.351047,-33.118463],[-64.353764,-33.111417],[-64.354302,-33.110854],[-64.355561,-33.105625],[-64.354644,-33.105113],[-64.349326,-33.100974],[-64.353384,-33.09139],[-64.340487,-33.080718],[-64.316978,-32.727208],[-64.40947,-32.459672],[-64.28297,-32.308952],[-64.361754,-32.00673],[-64.203693,-31.468784],[-64.109075,-31.426207],[-64.186775,-31.355142],[-63.942778,-30.361816],[-63.726933,-29.9136],[-63.693696,-29.465798],[-63.912651,-29.18275],[-64.142206,-28.516068],[-64.244091,-27.840384],[-64.256082,-27.795544],[-64.249322,-27.790465],[-64.248296,-27.789768],[-64.253706,-27.776791],[-64.246666,-27.737467],[-64.239744,-27.733447],[-64.219361,-27.721485],[-64.196339,-27.709681],[-64.29143,-27.635178],[-64.344543,-27.32637],[-64.488867,-27.189597],[-64.484585,-26.588558],[-64.498577,-26.236601],[-64.68564,-25.953312],[-64.948785,-25.785115],[-64.915274,-25.241545],[-65.015679,-25.134322],[-65.029088,-24.739895],[-65.070784,-24.523871],[-65.039471,-24.472077],[-64.856935,-24.212119],[-64.790902,-23.804833],[-64.787575,-23.806409]];
+const TANK_L = 36, L100 = 6.5;
+const STOPS = [
+  {n:'Río Cuarto', ll:[-64.3493,-33.1232], wait:0, fuel:true, type:'go', tag:'SALIDA', info:['Salida 06:00 con tanque lleno','Amanece 06:07','RN 36 hacia Córdoba']},
+  {n:'Jesús María', ll:[-64.0943,-30.9815], wait:20, fuel:true, type:'fuel', tag:'NAFTA', info:['Axion RN 9 km 751 · con GNC','Shell Av. San Martín y RN 9','YPF RN 9 y Corrientes · con GNC','Parada de 20 minutos']},
+  {n:'Santiago del Estero', ll:[-64.2615,-27.7951], wait:45, fuel:true, type:'fuel', tag:'NAFTA', info:['Axion RN 9 km 1147','Shell y YPF en Av. Libertad','Cambio de conductor: maneja Matías','Desde acá, RN 34 al norte']},
+  {n:'Rosario de la Frontera', ll:[-64.9706,-25.7969], wait:0, fuel:false, type:'work', tag:'OBRAS', info:['YPF RN 34 km 1300','Obras hasta Metán','Respetar banderilleros']},
+  {n:'Metán', ll:[-64.9741,-25.4994], wait:20, fuel:true, type:'fuel', tag:'NAFTA', info:['Estación Ruta 34 (sin bandera)','Refinor Av. Mitre y Rivadavia','Se hace de noche: luces bajas']},
+  {n:'General Güemes', ll:[-65.05,-24.6667], wait:0, fuel:false, type:'work', tag:'OBRAS', info:['Obras de autopista RN 34','Desvíos de noche, precaución']},
+  {n:'San Pedro de Jujuy', ll:[-64.8661,-24.2313], wait:0, fuel:false, type:'work', tag:'DESVÍO', info:['Desvío por obra km 1190,6 a 1192,6','YPF km 1193 · Shell · Puma','Faltan 50 km']},
+  {n:'Libertador Gral. San Martín', ll:[-64.7876,-23.8064], wait:0, fuel:false, type:'go', tag:'LLEGADA', info:['Shell RN 34 km 1189 · con GNC','YPF Belgrano 70 · Axion Av. Wollman','¡Llegamos!']}
+];
+const TOLLS = [['Peaje Arroyo Tegua',[-64.33,-32.80]],['Peaje Piedras Moras',[-64.29,-32.20]],['Peaje Bouwer',[-64.20,-31.56]],['Peaje Juárez Celman',[-64.16,-31.27]]].map(t=>({n:t[0],ll:t[1]}));
+const VIA = [STOPS[0].ll, STOPS[1].ll, STOPS[2].ll, [-64.50159,-26.288198], STOPS[4].ll, STOPS[5].ll, STOPS[6].ll, STOPS[7].ll];
+const TAGCOL = {go:'#2f7bff', fuel:'#22c55e', work:'#f59e0b', toll:'#3b82f6', prov:'#94a3b8', sun:'#a855f7'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const smooth = t => t*t*(3-2*t);
+const R = 6371;
+const hav = (a,b) => {const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[0]-a[0])*r,x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
+const hhmm = s => {s=Math.round(s/60)*60; const h=Math.floor(s/3600)%24, m=Math.floor(s%3600/60); return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};
+const inRing = (x,y,r) => {let c=false; for (let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j]; if(((a[1]>y)!==(b[1]>y)) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c;} return c;};
+const provOf = ll => {for (const f of PROV.features){const g=f.geometry, polys=g.type==='Polygon'?[g.coordinates]:g.coordinates; for (const pl of polys){if (inRing(ll[0],ll[1],pl[0])) return f.properties.name;}} return '';};
+
+let COORDS, CUM, L, DRIVE_S, SCALE;
+let EVENTS = [], VT = [], VIDEO = {};
+let map, carMarker, lastPreset = '';
+
+async function loadRoute(){
+  try{
+    const url='https://api.mapbox.com/directions/v5/mapbox/driving/'+VIA.map(c=>c.join(',')).join(';')+'?geometries=geojson&overview=full&access_token='+TOKEN;
+    const r=await fetch(url); const j=await r.json();
+    if (!j.routes) throw new Error('sin ruta');
+    COORDS=j.routes[0].geometry.coordinates; DRIVE_S=j.routes[0].duration; SCALE=1;
+  }catch(e){ COORDS=FALLBACK; DRIVE_S=58149; SCALE=null; }
+  // thin very dense lines for speed
+  const out=[COORDS[0]]; for (const c of COORDS){ if (hav(out[out.length-1],c)>0.05) out.push(c); } out.push(COORDS[COORDS.length-1]); COORDS=out;
+  CUM=[0]; for (let i=1;i<COORDS.length;i++) CUM.push(CUM[i-1]+hav(COORDS[i-1],COORDS[i]));
+  L=CUM[CUM.length-1]; if (SCALE===null) SCALE=1161.4/L;
+}
+const ptAt = km => {km=clamp(km,0,L); let lo=0,hi=CUM.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if (CUM[m]<km) lo=m; else hi=m;} const f=(km-CUM[lo])/((CUM[hi]-CUM[lo])||1); const a=COORDS[lo],b=COORDS[hi]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f];};
+const kmOn = ll => {let best=1e9,k=0; const cx=Math.cos(ll[1]*Math.PI/180); for (let i=1;i<COORDS.length;i++){const a=COORDS[i-1],b=COORDS[i]; const ax=(a[0]-ll[0])*cx, ay=a[1]-ll[1], bx=(b[0]-ll[0])*cx, by=b[1]-ll[1]; const dx=bx-ax, dy=by-ay, d2=dx*dx+dy*dy||1e-12; let t=clamp(-(ax*dx+ay*dy)/d2,0,1); const x=ax+t*dx, y=ay+t*dy, d=x*x+y*y; if (d<best){best=d; k=CUM[i-1]+t*(CUM[i]-CUM[i-1]);}} return k;};
+const bearingAt = km => {let sx=0, sy=0; for (let d=-6; d<=30; d+=3){const a=ptAt(km+d), b=ptAt(km+d+6); const cx=Math.cos(a[1]*Math.PI/180); const x=(b[0]-a[0])*cx, y=b[1]-a[1], n=Math.hypot(x,y)||1; const w=d<0?0.5:1; sx+=w*x/n; sy+=w*y/n;} return (Math.atan2(sx,sy)*180/Math.PI+360)%360;};
+const headingAt = km => {const a=ptAt(km-0.6), b=ptAt(km+0.6); const cx=Math.cos(a[1]*Math.PI/180); return (Math.atan2((b[0]-a[0])*cx, b[1]-a[1])*180/Math.PI+360)%360;};
+
+function buildTimeline(){
+  STOPS.forEach((s,i)=>{ s.km = i===0?0 : i===STOPS.length-1?L : kmOn(s.ll); });
+  TOLLS.forEach(t=>{ t.km=kmOn(t.ll); });
+  const rate=DRIVE_S/L; let waits=0;
+  STOPS.forEach(s=>{ s.arr=s.km*rate+waits*60; waits+=s.wait; s.dep=s.km*rate+waits*60; });
+  // events for callouts and slow-down
+  STOPS.forEach((s,i)=>EVENTS.push({k:s.km, type:s.type, tag:s.tag, title:s.n, items:s.info, a:2.6, w:11, win:[-16,12], stop:i}));
+  TOLLS.forEach(t=>EVENTS.push({k:t.km, type:'toll', tag:'PEAJE', title:t.n, items:['Caminos de las Sierras · telepeaje'], a:0.9, w:5, win:[-7,4]}));
+  let prev=provOf(COORDS[0]);
+  for (let k=2;k<L;k+=2){const pv=provOf(ptAt(k)); if (pv && pv!==prev){EVENTS.push({k, type:'prov', tag:'PROVINCIA', title:'Entrando a '+pv, items:['Rige alcohol cero en sus rutas'], a:0.7, w:6, win:[-3,10]}); prev=pv;}}
+  // sunset at trip time 20:11
+  const tSun=(20+11/60-6)*3600; const kSun=kmAtDriveT(tSun);
+  EVENTS.push({k:kSun, type:'sun', tag:'ATARDECER', title:'Se pone el sol', items:['20:11 en la zona de Metán','Luces bajas y más atención'], a:0, w:1, win:[-4,14]});
+  // video time per km (speed profile)
+  const dk=0.25, n=Math.ceil(L/dk); const dens=new Float64Array(n+1);
+  for (let i=0;i<=n;i++){const k=i*dk; let u=1; for (const e of EVENTS){ if (e.a) u+=e.a*Math.exp(-(((k-e.k)/e.w)**2)); } dens[i]=u;}
+  const cum=new Float64Array(n+1); for (let i=1;i<=n;i++) cum[i]=cum[i-1]+(dens[i-1]+dens[i])/2*dk;
+  VIDEO.densCum=cum; VIDEO.dk=dk; VIDEO.densTotal=cum[n];
+}
+function kmAtDriveT(t){ // inverse of trip time (incl. waits) -> km
+  for (let i=1;i<STOPS.length;i++){ const a=STOPS[i-1], b=STOPS[i]; if (t<=a.dep) return a.km; if (t<=b.arr) return a.km+(b.km-a.km)*(t-a.dep)/((b.arr-a.dep)||1); }
+  return L;
+}
+function setupVideo(total, fps){
+  const INTRO=3.2, OUTRO=4.2, DW={1:1.9, 2:2.4, 4:1.9}, ARR=1.2;
+  const dwellSum=Object.values(DW).reduce((a,b)=>a+b,0)+ARR;
+  const drive=Math.max(10,total-INTRO-OUTRO-dwellSum);
+  Object.assign(VIDEO,{INTRO,OUTRO,DW,ARR,drive,total:INTRO+drive+dwellSum+OUTRO,fps});
+  // build keyframes [v, km, tripT]
+  const segs=[]; let v=INTRO; const kToV = k => { const i=Math.min(VIDEO.densCum.length-1, Math.round(k/VIDEO.dk)); return VIDEO.densCum[i]/VIDEO.densTotal*drive; };
+  let base=0;
+  for (let i=1;i<STOPS.length;i++){
+    const a=STOPS[i-1], b=STOPS[i]; const dv=kToV(b.km)-kToV(a.km);
+    segs.push({v0:v, v1:v+dv, k0:a.km, k1:b.km, t0:a.dep, t1:b.arr, kind:'drive', ka:kToV(a.km)}); v+=dv;
+    if (DW[i]){ segs.push({v0:v, v1:v+DW[i], k0:b.km, k1:b.km, t0:b.arr, t1:b.dep, kind:'dwell', stop:i}); v+=DW[i]; }
+  }
+  segs.push({v0:v, v1:v+ARR, k0:L, k1:L, t0:STOPS[7].arr, t1:STOPS[7].arr, kind:'arrive'}); v+=ARR;
+  VIDEO.segs=segs; VIDEO.outroStart=v; VIDEO.total=v+OUTRO;
+  return VIDEO.total;
+}
+function stateAt(vt){
+  if (vt<=VIDEO.INTRO) return {phase:'intro', p:vt/VIDEO.INTRO, km:0, T:0};
+  if (vt>=VIDEO.outroStart) return {phase:'outro', p:clamp((vt-VIDEO.outroStart)/VIDEO.OUTRO,0,1), km:L, T:STOPS[7].arr};
+  for (const s of VIDEO.segs){ if (vt<=s.v1){
+    const f=(vt-s.v0)/((s.v1-s.v0)||1);
+    if (s.kind==='drive'){ // map video->km via density inverse within segment
+      const target=s.ka + (vt-s.v0); const dc=VIDEO.densCum, tot=VIDEO.densTotal, dr=VIDEO.drive; const want=target/dr*tot;
+      let lo=0,hi=dc.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if (dc[m]<want) lo=m; else hi=m;}
+      const km=clamp((lo+(want-dc[lo])/((dc[hi]-dc[lo])||1))*VIDEO.dk, s.k0, s.k1);
+      const T=s.t0+(s.t1-s.t0)*((km-s.k0)/((s.k1-s.k0)||1));
+      return {phase:'drive', km, T};
+    }
+    return {phase:s.kind, km:s.k0, T:s.t0+(s.t1-s.t0)*f, stop:s.stop, f};
+  }}
+  return {phase:'arrive', km:L, T:STOPS[7].arr};
+}
+
+/* ---------- map ---------- */
+const CAR_SVG = '<svg id="car" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb" x1="0" x2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><ellipse cx="34" cy="35" rx="15" ry="27" fill="rgba(0,0,0,.35)"/><rect x="18" y="6" width="28" height="52" rx="11" fill="url(#cb)" stroke="#0b1d4d" stroke-width="1.5"/><path d="M21 20 Q32 13 43 20 L41 27 L23 27 Z" fill="#0b1a33" opacity=".92"/><path d="M23 41 L41 41 L43 48 Q32 53 21 48 Z" fill="#0b1a33" opacity=".85"/><rect x="23" y="28" width="18" height="12" rx="3" fill="#2563eb"/><circle cx="23" cy="9" r="2.4" fill="#fff7c2"/><circle cx="41" cy="9" r="2.4" fill="#fff7c2"/><rect x="20" y="54" width="6" height="2.5" rx="1" fill="#ff4d4d"/><rect x="38" y="54" width="6" height="2.5" rx="1" fill="#ff4d4d"/></svg>';
+
+function pinEl(s, cls){ const d=document.createElement('div'); d.className='pin '+(cls||''); d.innerHTML='<b>'+esc(s.n)+(s.km!=null?'<small>km '+Math.round(s.km*SCALE)+'</small>':'')+'</b><i></i><u style="background:'+(TAGCOL[s.type]||'#3b82f6')+'"></u>'; return d; }
+
+function presetFor(hr){ return hr<6.35?'dawn': hr<19.6?'day': hr<20.6?'dusk':'night'; }
+
+async function init(){
+  await loadRoute(); buildTimeline();
+  mapboxgl.accessToken = TOKEN;
+  map = new mapboxgl.Map({container:'map', style:'mapbox://styles/mapbox/standard-satellite', center:[-64.5,-30], zoom:3.5, pitch:0, bearing:0,
+    interactive:false, fadeDuration:0, preserveDrawingBuffer:true, language:'es', attributionControl:true, antialias:true,
+    config:{basemap:{lightPreset:'dawn', showPointOfInterestLabels:false, showRoadLabels:false, showTransitLabels:false}}});
+  await new Promise(r=>map.on('style.load', r));
+  map.addSource('dem',{type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
+  map.setTerrain({source:'dem', exaggeration:1.6});
+  map.addSource('route',{type:'geojson', lineMetrics:true, data:{type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:COORDS}}});
+  map.addLayer({id:'route-ahead', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],4,1.5,10,4,13,7],'line-opacity':0.5,'line-dasharray':[1.2,2],'line-emissive-strength':1}});
+  map.addLayer({id:'route-glow', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#38bdf8','line-width':['interpolate',['linear'],['zoom'],4,6,10,22,13,34],'line-blur':['interpolate',['linear'],['zoom'],4,4,10,14,13,20],'line-opacity':0.55,'line-emissive-strength':1,'line-trim-offset':[0,1]}});
+  map.addLayer({id:'route-done', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-width':['interpolate',['linear'],['zoom'],4,2.5,10,7,13,11],'line-emissive-strength':1,'line-gradient':['interpolate',['linear'],['line-progress'],0,'#2f7bff',0.5,'#38d6ff',1,'#7dd3fc'],'line-trim-offset':[0,1]}});
+  STOPS.forEach(s=>{ new mapboxgl.Marker({element:pinEl(s), anchor:'bottom'}).setLngLat(s.ll).addTo(map); });
+  TOLLS.forEach(t=>{ new mapboxgl.Marker({element:pinEl({n:'Peaje',km:null,type:'toll'},'toll'), anchor:'bottom'}).setLngLat(ptAt(t.km)).addTo(map); });
+  const carEl=document.createElement('div'); carEl.innerHTML=CAR_SVG; carEl.style.cssText='filter:drop-shadow(0 0 14px rgba(56,189,248,.9))';
+  carMarker=new mapboxgl.Marker({element:carEl, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat(COORDS[0]).addTo(map);
+  // progress ticks + mini map
+  $('track').insertAdjacentHTML('beforeend', STOPS.slice(1,-1).map((s,i)=>'<div class="tick" id="tk'+(i+1)+'" style="left:'+(100*s.km/L)+'%"></div>').join(''));
+  drawMini();
+  return true;
+}
+function drawMini(){
+  const xs=COORDS.map(c=>c[0]), ys=COORDS.map(c=>c[1]); const x0=Math.min(...xs)-0.6,x1=Math.max(...xs)+0.6,y0=Math.min(...ys)-0.3,y1=Math.max(...ys)+0.3;
+  const W=150,H=280, cx=Math.cos(28.5*Math.PI/180), sc=Math.min(W/((x1-x0)*cx),H/(y1-y0));
+  const P=c=>[((c[0]-x0)*cx*sc+(W-(x1-x0)*cx*sc)/2).toFixed(1),((y1-c[1])*sc).toFixed(1)];
+  const prov=PROV.features.map(f=>{const g=f.geometry, polys=g.type==='Polygon'?[g.coordinates]:g.coordinates; return polys.map(pl=>'M'+pl[0].map(P).join('L')+'Z').join('');}).join('');
+  const step=Math.max(1,Math.floor(COORDS.length/400)); const pts=COORDS.filter((c,i)=>i%step===0).map(P).join(' ');
+  $('minisvg').setAttribute('viewBox','0 0 '+W+' '+H);
+  $('minisvg').innerHTML='<path d="'+prov+'" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" stroke-width=".6"/><polyline points="'+pts+'" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><polyline id="mdone" points="" fill="none" stroke="#38d6ff" stroke-width="3"/><circle id="mdot" r="5" fill="#38d6ff" stroke="#fff" stroke-width="2"/>';
+  VIDEO.miniP=P; VIDEO.miniStep=step;
+}
+
+function camFor(st){
+  const H=window.innerHeight, hz=FMT==='h';
+  const zC = hz?9.2:9.5, zN = hz?11.0:11.3;
+  const near = Math.max(...STOPS.map(s=>Math.exp(-(((st.km-s.km)/13)**2))));
+  let zoom = zC+(zN-zC)*near, bearing=bearingAt(st.km), pitch=64;
+  if (st.phase==='dwell' || st.phase==='arrive'){ zoom=zN+0.25; bearing+= (st.f||0)*28 - 6; }
+  const pad = hz ? {left:window.innerWidth*0.30, top:H*0.18, right:0, bottom:0} : {top:H*0.34, bottom:H*0.02, left:0, right:0};
+  return {center:ptAt(st.km), zoom, bearing, pitch, padding:pad};
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lerpAng=(a,b,t)=>{let d=((b-a+540)%360)-180; return a+d*t;};
+
+async function frame(vt){
+  const st=stateAt(vt);
+  let cam;
+  if (st.phase==='intro'){
+    const start=camFor({phase:'drive',km:0}); const e=smooth(clamp((st.p-0.12)/0.88,0,1));
+    cam={center:[lerp(-63.5,start.center[0],e), lerp(-31.0,start.center[1],e)], zoom:lerp(4.2,start.zoom,e**1.6), bearing:lerpAng(0,start.bearing,e), pitch:lerp(0,start.pitch,e), padding:start.padding};
+  } else if (st.phase==='outro'){
+    const endc=camFor({phase:'arrive',km:L,f:1});
+    const ov=map.cameraForBounds(COORDS.reduce((b,c)=>b.extend(c), new mapboxgl.LngLatBounds(COORDS[0],COORDS[0])), {padding:FMT==='h'?{top:120,bottom:120,left:700,right:120}:{top:520,bottom:260,left:90,right:90}, pitch:38, bearing:-12});
+    const e=smooth(clamp(st.p/0.75,0,1));
+    cam={center:[lerp(endc.center[0],ov.center.lng,e), lerp(endc.center[1],ov.center.lat,e)], zoom:lerp(endc.zoom,ov.zoom,e), bearing:lerpAng(endc.bearing,-12,e), pitch:lerp(endc.pitch,38,e), padding:{top:0,bottom:0,left:0,right:0}};
+  } else cam=camFor(st);
+  map.jumpTo(cam);
+  const prog=clamp(st.km/L,0,1);
+  map.setPaintProperty('route-done','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
+  map.setPaintProperty('route-glow','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
+  const p=ptAt(st.km); carMarker.setLngLat(p).setRotation(headingAt(Math.min(st.km,L-0.7)));
+  const clock=6*3600+st.T, hr=clock/3600;
+  const preset = st.phase==='outro' ? 'night' : presetFor(hr);
+  if (preset!==lastPreset){ map.setConfigProperty('basemap','lightPreset',preset); lastPreset=preset; }
+  hud(st, clock);
+  overlay(st, vt);
+  await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true; res();} }; map.once('idle', fin); setTimeout(fin, 9000); map.triggerRepaint(); });
+}
+
+function hud(st, clock){
+  $('clock').textContent=hhmm(clock);
+  $('km').textContent=Math.round(st.km*SCALE).toLocaleString('es-AR')+' km';
+  const pv=provOf(ptAt(st.km)); if (pv) $('prov').textContent=pv;
+  $('drv').textContent = st.T < STOPS[2].arr+STOPS[2].wait*30 ? 'Evelin' : 'Matías';
+  let last=0; for (const s of STOPS){ if (s.fuel && s.km<=st.km+0.01) last=s.km; }
+  let tk=Math.max(0,1-(st.km-last)*SCALE*L100/100/TANK_L);
+  if (st.phase==='dwell' && STOPS[st.stop].fuel){ const prevF=STOPS.slice(0,st.stop).filter(s=>s.fuel).pop()||STOPS[0]; const pre=Math.max(0,1-(STOPS[st.stop].km-prevF.km)*SCALE*L100/100/TANK_L); tk = st.f<0.35 ? pre : st.f<0.7 ? pre+(1-pre)*(st.f-0.35)/0.35 : 1; }
+  $('tank').textContent=Math.round(tk*100)+'%'; $('tankb').style.width=(tk*100)+'%';
+  $('tankb').style.background = tk<0.3?'linear-gradient(90deg,#ef4444,#f87171)':tk<0.5?'linear-gradient(90deg,#f59e0b,#fbbf24)':'linear-gradient(90deg,#22c55e,#7ee787)';
+  $('fill').style.width=(100*st.km/L)+'%';
+  STOPS.slice(1,-1).forEach((s,i)=>$('tk'+(i+1)).classList.toggle('on', st.km>=s.km-0.01));
+  const nx=STOPS.find(s=>s.km>st.km+0.05); $('nextLbl').textContent = nx ? 'Próxima: '+nx.n.replace(' Gral. San Martín','') : 'Llegada';
+  // mini
+  const P=VIDEO.miniP; const pts=[]; for (let i=0;i<COORDS.length;i+=VIDEO.miniStep){ if (CUM[i]>st.km) break; pts.push(P(COORDS[i]).join(',')); } pts.push(P(ptAt(st.km)).join(','));
+  $('mdone').setAttribute('points', pts.join(' ')); const d=P(ptAt(st.km)); $('mdot').setAttribute('cx',d[0]); $('mdot').setAttribute('cy',d[1]);
+}
+
+function overlay(st, vt){
+  // callout
+  let best=null, alpha=0;
+  if (st.phase!=='intro' && st.phase!=='outro'){
+    for (const e of EVENTS){ const d=st.km-e.k; if (d>=e.win[0] && d<=e.win[1]){ const a=Math.min(1,(d-e.win[0])/3,(e.win[1]-d)/3); const pri=(e.stop!=null?3:e.type==='sun'?2:1); if (!best || pri>best.pri || (pri===best.pri && Math.abs(d)<Math.abs(st.km-best.e.k))){ best={e,pri}; alpha=a; } } }
+    if (st.phase==='dwell' || st.phase==='arrive'){ const e=EVENTS.find(x=>x.stop===(st.stop!=null?st.stop:7)); best={e,pri:9}; alpha=1; }
+  }
+  const c=$('call');
+  if (best){ const e=best.e; const col=TAGCOL[e.type]||'#2f7bff';
+    const key=e.title; if (c.dataset.k!==key){ c.dataset.k=key; c.innerHTML='<div><span class="tag" style="background:'+col+'">'+esc(e.tag)+'</span><span class="meta">km '+Math.round(e.k*SCALE)+'</span></div><div class="tt">'+esc(e.title)+'</div><ul>'+e.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'; c.style.borderLeftColor=col; }
+    c.style.opacity=alpha; c.style.transform='translateY('+(1-alpha)*16+'px)';
+  } else { c.style.opacity=0; }
+  // intro / outro cards
+  const ov=$('ov');
+  if (st.phase==='intro'){ const a=st.p<0.72?1:Math.max(0,1-(st.p-0.72)/0.28); ov.style.opacity=a; if (ov.dataset.k!=='i'){ ov.dataset.k='i'; ov.innerHTML='<div><h1>Río Cuarto <span>→</span><br>Ledesma</h1><div class="line"></div><p>25 de diciembre · 06:00</p><p>Matías y Evelin · 1.161 km</p></div>'; } }
+  else if (st.phase==='outro'){ const a=clamp((st.p-0.45)/0.3,0,1); ov.style.opacity=a; if (ov.dataset.k!=='o'){ ov.dataset.k='o'; ov.innerHTML='<div><h1>¡Llegamos!</h1><div class="line"></div><p>Libertador Gral. San Martín · 23:34</p><p>1.161 km · Casamiento 26/12</p></div>'; } }
+  else ov.style.opacity=0;
+  document.getElementById('hud').style.opacity = st.phase==='intro' ? clamp((st.p-0.6)/0.4,0,1) : st.phase==='outro' ? 1-clamp(st.p/0.4,0,1) : 1;
+  document.getElementById('bottom').style.opacity = document.getElementById('hud').style.opacity;
+  document.getElementById('mini').style.opacity = document.getElementById('hud').style.opacity;
+}
+
+window.__init = init;
+window.__setup = (total,fps) => setupVideo(total,fps);
+window.__frame = frame;
+window.__info = () => ({L, km: L*SCALE, coords: COORDS.length, total: VIDEO.total, stops: STOPS.map(s=>[s.n, Math.round(s.km*SCALE), hhmm(6*3600+s.arr)])});
+}
+</script>
+</body>
+</html>

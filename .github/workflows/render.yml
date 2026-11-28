@@ -3,16 +3,25 @@ name: Renderizar video
 on:
   workflow_dispatch:
     inputs:
+      estilo:
+        description: "Estilo del video"
+        type: choice
+        options: [profesional-3d, simple]
+        default: profesional-3d
       formato:
         description: "Formato del video"
         type: choice
         options: [vertical, horizontal, ambos]
         default: vertical
       duracion:
-        description: "Duración del viaje animado (segundos)"
+        description: "Duración aproximada (segundos)"
         type: choice
-        options: ["30", "45", "60"]
+        options: ["30", "45", "60", "75"]
         default: "60"
+      prueba:
+        description: "Solo cuadros de prueba (no publica video)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,7 +29,9 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 300
+    env:
+      MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,27 +43,36 @@ jobs:
         run: |
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
-          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-noto-color-emoji
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg
+
+      - name: Cuadros de prueba (3D)
+        if: inputs.prueba && inputs.estilo == 'profesional-3d'
+        run: |
+          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 0.5,2.5,4,9,14,20,27,35,44,52,57,61
+          node render-pro.mjs --fmt h --dur ${{ inputs.duracion }} --out salida --stills 4,20,44,61
 
       - name: Renderizar vertical
-        if: inputs.formato == 'vertical' || inputs.formato == 'ambos'
-        run: node render.mjs --fmt v --dur ${{ inputs.duracion }} --out salida
+        if: ${{ !inputs.prueba && (inputs.formato == 'vertical' || inputs.formato == 'ambos') }}
+        run: |
+          if [ "${{ inputs.estilo }}" = "simple" ]; then node render.mjs --fmt v --dur ${{ inputs.duracion }} --out salida; else node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida; fi
 
       - name: Renderizar horizontal
-        if: inputs.formato == 'horizontal' || inputs.formato == 'ambos'
-        run: node render.mjs --fmt h --dur ${{ inputs.duracion }} --out salida
+        if: ${{ !inputs.prueba && (inputs.formato == 'horizontal' || inputs.formato == 'ambos') }}
+        run: |
+          if [ "${{ inputs.estilo }}" = "simple" ]; then node render.mjs --fmt h --dur ${{ inputs.duracion }} --out salida; else node render-pro.mjs --fmt h --dur ${{ inputs.duracion }} --out salida; fi
 
-      - name: Guardar como artefacto (respaldo)
+      - name: Guardar como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: video-ruta-ledesma
-          path: salida/*.mp4
+          path: salida/*
 
       - name: Publicar en Releases (descarga directa desde el celular)
+        if: ${{ !inputs.prueba }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete video --yes --cleanup-tag || true
           gh release create video salida/*.mp4 \
             --title "Video ruta Ledesma" \
-            --notes "Río Cuarto → Libertador Gral. San Martín, 25/12. Formato: ${{ inputs.formato }} · ${{ inputs.duracion }} s. Generado el $(date -u +'%d/%m/%Y %H:%M') UTC."
+            --notes "Río Cuarto → Libertador Gral. San Martín, 25/12. Estilo: ${{ inputs.estilo }} · ${{ inputs.formato }} · ${{ inputs.duracion }} s."
