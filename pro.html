@@ -108,6 +108,7 @@ const TOLLS = [['Peaje Arroyo Tegua',[-64.33,-32.80]],['Peaje Piedras Moras',[-6
 const VIA = [STOPS[0].ll, STOPS[1].ll, STOPS[2].ll, [-64.50159,-26.288198], STOPS[4].ll, STOPS[5].ll, STOPS[6].ll, STOPS[7].ll];
 const ROT_SIGN = Number(new URLSearchParams(location.search).get('rot')||'1');
 const ROT_OFF = Number(new URLSearchParams(location.search).get('roff')||'0');
+const WAIT_MS = Number(new URLSearchParams(location.search).get('wait')||'3500');
 const TAGCOL = {go:'#2f7bff', fuel:'#22c55e', work:'#f59e0b', toll:'#3b82f6', prov:'#94a3b8', sun:'#a855f7'};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,11 +209,11 @@ function presetFor(hr){ return hr<6.35?'dawn': hr<19.6?'day': hr<20.6?'dusk':'ni
 async function init(){
   await loadRoute(); buildTimeline();
   mapboxgl.accessToken = TOKEN;
-  map = new mapboxgl.Map({container:'map', style:'mapbox://styles/mapbox/standard', customAttribution:'Imágenes: Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) · Relieve: Terrain Tiles (Mapzen/AWS)', center:[-64.5,-30], zoom:3.5, pitch:0, bearing:0,
+  map = new mapboxgl.Map({container:'map', style:'mapbox://styles/mapbox/standard', customAttribution:'Imágenes: Esri, Maxar, Earthstar Geographics · Relieve: Terrain Tiles (Mapzen/AWS)', center:[-64.5,-30], zoom:3.5, pitch:0, bearing:0,
     interactive:false, fadeDuration:0, preserveDrawingBuffer:true, language:'es', attributionControl:true, antialias:true,
     config:{basemap:{lightPreset:'dawn', showPointOfInterestLabels:false, showRoadLabels:false, showTransitLabels:false, show3dObjects:true}}});
   await new Promise(r=>map.on('style.load', r));
-  map.addSource('sat',{type:'raster', tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize:256, maxzoom:14});
+  map.addSource('sat',{type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:16});
   map.addLayer({id:'sat', type:'raster', source:'sat', slot:'bottom', paint:{'raster-fade-duration':0, 'raster-saturation':0.15, 'raster-contrast':0.08, 'raster-emissive-strength':0.32}});
   map.addSource('dem',{type:'raster-dem', tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding:'terrarium', tileSize:256, maxzoom:13});
   map.setTerrain({source:'dem', exaggeration:1.7});
@@ -283,7 +284,8 @@ async function frame(vt){
   STOPS.forEach(s=>{ const a = st.phase==='outro' ? 1 : clamp((Math.abs(st.km-s.km)-2)/4,0,1); for (const c of s.pin.children) c.style.opacity=a; });
   hud(st, clock);
   overlay(st, vt);
-  await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true; res();} }; map.once('idle', fin); setTimeout(fin, 9000); map.triggerRepaint(); });
+  await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true; res();} }; map.once('idle', fin); const t0=performance.now(); const poll=()=>{ if (done) return; if (performance.now()-t0>WAIT_MS) return fin(); if (map.areTilesLoaded() && performance.now()-t0>120) return fin(); setTimeout(poll, 60); }; setTimeout(poll, 60); map.triggerRepaint(); });
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 }
 
 function hud(st, clock){
