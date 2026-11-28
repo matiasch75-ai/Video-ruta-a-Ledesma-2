@@ -205,18 +205,19 @@ function presetFor(hr){ return hr<6.35?'dawn': hr<19.6?'day': hr<20.6?'dusk':'ni
 async function init(){
   await loadRoute(); buildTimeline();
   mapboxgl.accessToken = TOKEN;
-  map = new mapboxgl.Map({container:'map', style:'mapbox://styles/mapbox/standard-satellite', center:[-64.5,-30], zoom:3.5, pitch:0, bearing:0,
+  map = new mapboxgl.Map({container:'map', style:'mapbox://styles/mapbox/standard', customAttribution:'Imágenes: Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) · Relieve: Terrain Tiles (Mapzen/AWS)', center:[-64.5,-30], zoom:3.5, pitch:0, bearing:0,
     interactive:false, fadeDuration:0, preserveDrawingBuffer:true, language:'es', attributionControl:true, antialias:true,
-    config:{basemap:{lightPreset:'dawn', showPointOfInterestLabels:false, showRoadLabels:false, showTransitLabels:false}}});
+    config:{basemap:{lightPreset:'dawn', showPointOfInterestLabels:false, showRoadLabels:false, showTransitLabels:false, show3dObjects:true}}});
   await new Promise(r=>map.on('style.load', r));
-  map.addSource('dem',{type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
-  map.setTerrain({source:'dem', exaggeration:1.6});
+  map.addSource('sat',{type:'raster', tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize:256, maxzoom:14});
+  map.addLayer({id:'sat', type:'raster', source:'sat', slot:'bottom', paint:{'raster-fade-duration':0, 'raster-saturation':0.15, 'raster-contrast':0.08}});
+  map.addSource('dem',{type:'raster-dem', tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding:'terrarium', tileSize:256, maxzoom:13});
+  map.setTerrain({source:'dem', exaggeration:1.7});
   map.addSource('route',{type:'geojson', lineMetrics:true, data:{type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:COORDS}}});
   map.addLayer({id:'route-ahead', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],4,1.5,10,4,13,7],'line-opacity':0.5,'line-dasharray':[1.2,2],'line-emissive-strength':1}});
   map.addLayer({id:'route-glow', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#38bdf8','line-width':['interpolate',['linear'],['zoom'],4,6,10,22,13,34],'line-blur':['interpolate',['linear'],['zoom'],4,4,10,14,13,20],'line-opacity':0.55,'line-emissive-strength':1,'line-trim-offset':[0,1]}});
   map.addLayer({id:'route-done', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-width':['interpolate',['linear'],['zoom'],4,2.5,10,7,13,11],'line-emissive-strength':1,'line-gradient':['interpolate',['linear'],['line-progress'],0,'#2f7bff',0.5,'#38d6ff',1,'#7dd3fc'],'line-trim-offset':[0,1]}});
   STOPS.forEach(s=>{ new mapboxgl.Marker({element:pinEl(s), anchor:'bottom'}).setLngLat(s.ll).addTo(map); });
-  TOLLS.forEach(t=>{ new mapboxgl.Marker({element:pinEl({n:'Peaje',km:null,type:'toll'},'toll'), anchor:'bottom'}).setLngLat(ptAt(t.km)).addTo(map); });
   const carEl=document.createElement('div'); carEl.innerHTML=CAR_SVG; carEl.style.cssText='filter:drop-shadow(0 0 14px rgba(56,189,248,.9))';
   carMarker=new mapboxgl.Marker({element:carEl, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat(COORDS[0]).addTo(map);
   // progress ticks + mini map
