@@ -138,7 +138,7 @@ async function loadRoute(){
 const ptAt = km => {km=clamp(km,0,L); let lo=0,hi=CUM.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if (CUM[m]<km) lo=m; else hi=m;} const f=(km-CUM[lo])/((CUM[hi]-CUM[lo])||1); const a=COORDS[lo],b=COORDS[hi]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f];};
 const kmOn = ll => {let best=1e9,k=0; const cx=Math.cos(ll[1]*Math.PI/180); for (let i=1;i<COORDS.length;i++){const a=COORDS[i-1],b=COORDS[i]; const ax=(a[0]-ll[0])*cx, ay=a[1]-ll[1], bx=(b[0]-ll[0])*cx, by=b[1]-ll[1]; const dx=bx-ax, dy=by-ay, d2=dx*dx+dy*dy||1e-12; let t=clamp(-(ax*dx+ay*dy)/d2,0,1); const x=ax+t*dx, y=ay+t*dy, d=x*x+y*y; if (d<best){best=d; k=CUM[i-1]+t*(CUM[i]-CUM[i-1]);}} return k;};
 const bearingAt = km => {let sx=0, sy=0; for (let d=-6; d<=30; d+=3){const a=ptAt(km+d), b=ptAt(km+d+6); const cx=Math.cos(a[1]*Math.PI/180); const x=(b[0]-a[0])*cx, y=b[1]-a[1], n=Math.hypot(x,y)||1; const w=d<0?0.5:1; sx+=w*x/n; sy+=w*y/n;} return (Math.atan2(sx,sy)*180/Math.PI+360)%360;};
-const headingAt = km => {const a=ptAt(km-0.6), b=ptAt(km+0.6); const cx=Math.cos(a[1]*Math.PI/180); return (Math.atan2((b[0]-a[0])*cx, b[1]-a[1])*180/Math.PI+360)%360;};
+const headingAt = km => {const a=ptAt(km-2.5), b=ptAt(km+2.5); const cx=Math.cos(a[1]*Math.PI/180); return (Math.atan2((b[0]-a[0])*cx, b[1]-a[1])*180/Math.PI+360)%360;};
 
 function buildTimeline(){
   STOPS.forEach((s,i)=>{ s.km = i===0?0 : i===STOPS.length-1?L : kmOn(s.ll); });
@@ -270,7 +270,7 @@ async function frame(vt){
     const e=smooth(clamp(st.p/0.75,0,1));
     cam={center:[lerp(endc.center[0],ov.center.lng,e), lerp(endc.center[1],ov.center.lat,e)], zoom:lerp(endc.zoom,ov.zoom,e), bearing:lerpAng(endc.bearing,-12,e), pitch:lerp(endc.pitch,38,e), padding:{top:0,bottom:0,left:0,right:0}};
   } else cam=camFor(st);
-  if (qs.has('dbg')){ cam.bearing=0; cam.pitch=55; cam.zoom=12.2; }
+  if (qs.has('dbg')){ cam.bearing=0; cam.pitch=40; cam.zoom=13.2; }
   map.jumpTo(cam);
   const prog=clamp(st.km/L,0,1);
   map.setPaintProperty('route-done','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
