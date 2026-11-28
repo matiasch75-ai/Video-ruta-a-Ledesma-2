@@ -1,0 +1,58 @@
+name: Renderizar video
+
+on:
+  workflow_dispatch:
+    inputs:
+      formato:
+        description: "Formato del video"
+        type: choice
+        options: [vertical, horizontal, ambos]
+        default: vertical
+      duracion:
+        description: "Duración del viaje animado (segundos)"
+        type: choice
+        options: ["30", "45", "60"]
+        default: "60"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Playwright, Chromium y ffmpeg
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-noto-color-emoji
+
+      - name: Renderizar vertical
+        if: inputs.formato == 'vertical' || inputs.formato == 'ambos'
+        run: node render.mjs --fmt v --dur ${{ inputs.duracion }} --out salida
+
+      - name: Renderizar horizontal
+        if: inputs.formato == 'horizontal' || inputs.formato == 'ambos'
+        run: node render.mjs --fmt h --dur ${{ inputs.duracion }} --out salida
+
+      - name: Guardar como artefacto (respaldo)
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-ruta-ledesma
+          path: salida/*.mp4
+
+      - name: Publicar en Releases (descarga directa desde el celular)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete video --yes --cleanup-tag || true
+          gh release create video salida/*.mp4 \
+            --title "Video ruta Ledesma" \
+            --notes "Río Cuarto → Libertador Gral. San Martín, 25/12. Formato: ${{ inputs.formato }} · ${{ inputs.duracion }} s. Generado el $(date -u +'%d/%m/%Y %H:%M') UTC."
