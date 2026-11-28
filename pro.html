@@ -225,7 +225,7 @@ async function init(){
   try{
     map.addModel('car', CAR_GLB);
     map.addSource('carpt',{type:'geojson', data:{type:'Feature', properties:{}, geometry:{type:'Point', coordinates:COORDS[0]}}});
-    const S=Number(new URLSearchParams(location.search).get('cs')||'1900');
+    const S=Number(new URLSearchParams(location.search).get('cs')||'1650');
     map.addLayer({id:'car3d', type:'model', source:'carpt', slot:'top', layout:{'model-id':'car'}, paint:{'model-scale':['interpolate',['exponential',2],['zoom'],6,['literal',[S*8,S*8,S*8]],9,['literal',[S,S,S]],12,['literal',[S/8,S/8,S/8]],15,['literal',[S/64,S/64,S/64]]], 'model-rotation':['literal',[0,0,0]], 'model-emissive-strength':0.2, 'model-cast-shadows':false}});
     VIDEO.model=true;
   }catch(e){ console.log('modelo 3D no disponible: '+e.message); carEl.innerHTML=CAR_SVG; VIDEO.model=false; }
@@ -280,7 +280,7 @@ async function frame(vt){
   const clock=6*3600+st.T, hr=clock/3600;
   const preset = st.phase==='outro' ? 'night' : presetFor(hr);
   if (preset!==lastPreset){ map.setConfigProperty('basemap','lightPreset',preset); lastPreset=preset; }
-  STOPS.forEach(s=>{ s.pin.style.opacity = st.phase==='outro' ? 1 : clamp((Math.abs(st.km-s.km)-2)/4,0,1); });
+  STOPS.forEach(s=>{ const a = st.phase==='outro' ? 1 : clamp((Math.abs(st.km-s.km)-2)/4,0,1); for (const c of s.pin.children) c.style.opacity=a; });
   hud(st, clock);
   overlay(st, vt);
   await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true; res();} }; map.once('idle', fin); setTimeout(fin, 9000); map.triggerRepaint(); });
