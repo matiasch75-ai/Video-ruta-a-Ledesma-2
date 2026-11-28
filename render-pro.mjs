@@ -12,6 +12,8 @@ const dur = Number(arg('dur', '60'));
 const fps = Number(arg('fps', '24'));
 const outDir = resolve(arg('out', 'salida'));
 const stills = arg('stills', '');
+const extra = arg('qs', '');
+const tag = arg('tag', '');
 const token = process.env.MAPBOX_TOKEN || '';
 if (!token) { console.error('Falta el secreto MAPBOX_TOKEN en el repositorio (Settings → Secrets and variables → Actions).'); process.exit(1); }
 
@@ -21,7 +23,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1 });
 page.on('console', m => { if (['error', 'warning'].includes(m.type())) console.log('[page]', m.type(), m.text().slice(0, 300)); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));
-await page.goto(pathToFileURL(resolve('pro.html')).href + '?fmt=' + fmt + '&token=' + encodeURIComponent(token), { waitUntil: 'load' });
+await page.goto(pathToFileURL(resolve('pro.html')).href + '?fmt=' + fmt + '&token=' + encodeURIComponent(token) + (extra ? '&' + extra : ''), { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
 await page.evaluate(() => window.__init());
 const total = await page.evaluate(([d, f]) => window.__setup(d, f), [dur, fps]);
@@ -31,7 +33,7 @@ if (stills) {
   for (const s of stills.split(',').map(Number)) {
     const t = Math.min(total, s);
     await page.evaluate(v => window.__frame(v), t);
-    await page.screenshot({ path: `${outDir}/still_${fmt}_${String(t).replace('.', '_')}.jpg`, type: 'jpeg', quality: 85 });
+    await page.screenshot({ path: `${outDir}/still_${tag}${fmt}_${String(t).replace('.', '_')}.jpg`, type: 'jpeg', quality: 85 });
     console.log('still', t);
   }
   await browser.close();

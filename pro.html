@@ -107,6 +107,7 @@ const STOPS = [
 const TOLLS = [['Peaje Arroyo Tegua',[-64.33,-32.80]],['Peaje Piedras Moras',[-64.29,-32.20]],['Peaje Bouwer',[-64.20,-31.56]],['Peaje Juárez Celman',[-64.16,-31.27]]].map(t=>({n:t[0],ll:t[1]}));
 const VIA = [STOPS[0].ll, STOPS[1].ll, STOPS[2].ll, [-64.50159,-26.288198], STOPS[4].ll, STOPS[5].ll, STOPS[6].ll, STOPS[7].ll];
 const ROT_SIGN = Number(new URLSearchParams(location.search).get('rot')||'-1');
+const ROT_OFF = Number(new URLSearchParams(location.search).get('roff')||'90');
 const TAGCOL = {go:'#2f7bff', fuel:'#22c55e', work:'#f59e0b', toll:'#3b82f6', prov:'#94a3b8', sun:'#a855f7'};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -274,7 +275,7 @@ async function frame(vt){
   map.setPaintProperty('route-done','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
   map.setPaintProperty('route-glow','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
   const p=ptAt(st.km), hd=headingAt(Math.min(st.km,L-0.7)); carMarker.setLngLat(p).setRotation(hd);
-  if (VIDEO.model){ map.getSource('carpt').setData({type:'Feature', properties:{}, geometry:{type:'Point', coordinates:p}}); map.setPaintProperty('car3d','model-rotation',['literal',[0,0,ROT_SIGN*hd]]); }
+  if (VIDEO.model){ map.getSource('carpt').setData({type:'Feature', properties:{}, geometry:{type:'Point', coordinates:p}}); map.setPaintProperty('car3d','model-rotation',['literal',[0,0,ROT_SIGN*hd+ROT_OFF]]); }
   const clock=6*3600+st.T, hr=clock/3600;
   const preset = st.phase==='outro' ? 'night' : presetFor(hr);
   if (preset!==lastPreset){ map.setConfigProperty('basemap','lightPreset',preset); lastPreset=preset; }
