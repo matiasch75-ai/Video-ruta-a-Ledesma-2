@@ -61,6 +61,14 @@ jobs:
         run: |
           if [ "${{ inputs.estilo }}" = "simple" ]; then node render.mjs --fmt h --dur ${{ inputs.duracion }} --out salida; else node render-pro.mjs --fmt h --dur ${{ inputs.duracion }} --out salida; fi
 
+      - name: Publicar cuadros de prueba
+        if: ${{ inputs.prueba }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete prueba --yes --cleanup-tag || true
+          gh release create prueba salida/* --title "Cuadros de prueba" --notes "Cuadros de control del render 3D." --prerelease
+
       - name: Guardar como artefacto
         uses: actions/upload-artifact@v4
         with:

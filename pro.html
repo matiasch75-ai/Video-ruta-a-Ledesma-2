@@ -126,7 +126,7 @@ async function loadRoute(){
     const url='https://api.mapbox.com/directions/v5/mapbox/driving/'+VIA.map(c=>c.join(',')).join(';')+'?geometries=geojson&overview=full&access_token='+TOKEN;
     const r=await fetch(url); const j=await r.json();
     if (!j.routes) throw new Error('sin ruta');
-    COORDS=j.routes[0].geometry.coordinates; DRIVE_S=j.routes[0].duration; SCALE=1;
+    COORDS=j.routes[0].geometry.coordinates; DRIVE_S=58149; SCALE=null;
   }catch(e){ COORDS=FALLBACK; DRIVE_S=58149; SCALE=null; }
   // thin very dense lines for speed
   const out=[COORDS[0]]; for (const c of COORDS){ if (hav(out[out.length-1],c)>0.05) out.push(c); } out.push(COORDS[COORDS.length-1]); COORDS=out;
