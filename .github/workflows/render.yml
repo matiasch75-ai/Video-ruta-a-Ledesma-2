@@ -73,7 +73,7 @@ jobs:
           gh release delete video --yes --cleanup-tag || true
           gh release create video salida/*.mp4 --title "Video ruta Ledesma" --notes "Estilo simple · ${{ inputs.formato }} · ${{ inputs.duracion }} s."
 
-  # ---------- Estilo 3D: 10 partes en paralelo ----------
+  # ---------- Estilo 3D: 20 partes en paralelo ----------
   partes3d:
     if: ${{ !inputs.prueba && inputs.estilo == 'profesional-3d' }}
     runs-on: ubuntu-latest
@@ -82,14 +82,14 @@ jobs:
       fail-fast: false
       matrix:
         fmt: ${{ fromJSON(inputs.formato == 'ambos' && '["v","h"]' || (inputs.formato == 'horizontal' && '["h"]' || '["v"]')) }}
-        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Renderizar parte ${{ matrix.parte }} (${{ matrix.fmt }})
-        run: node render-pro.mjs --fmt ${{ matrix.fmt }} --dur ${{ inputs.duracion }} --fps $FPS --chunk ${{ matrix.parte }} --chunks 10 --frames cuadros
+        run: node render-pro.mjs --fmt ${{ matrix.fmt }} --dur ${{ inputs.duracion }} --fps $FPS --chunk ${{ matrix.parte }} --chunks 20 --frames cuadros
       - uses: actions/upload-artifact@v4
         with:
           name: cuadros-${{ matrix.fmt }}-${{ matrix.parte }}
