@@ -270,12 +270,13 @@ async function frame(vt){
     const e=smooth(clamp(st.p/0.75,0,1));
     cam={center:[lerp(endc.center[0],ov.center.lng,e), lerp(endc.center[1],ov.center.lat,e)], zoom:lerp(endc.zoom,ov.zoom,e), bearing:lerpAng(endc.bearing,-12,e), pitch:lerp(endc.pitch,38,e), padding:{top:0,bottom:0,left:0,right:0}};
   } else cam=camFor(st);
+  if (qs.has('dbg')){ cam.bearing=0; cam.pitch=55; cam.zoom=12.2; }
   map.jumpTo(cam);
   const prog=clamp(st.km/L,0,1);
   map.setPaintProperty('route-done','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
   map.setPaintProperty('route-glow','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
   const p=ptAt(st.km), hd=headingAt(Math.min(st.km,L-0.7)); carMarker.setLngLat(p).setRotation(hd);
-  if (VIDEO.model){ map.getSource('carpt').setData({type:'Feature', properties:{}, geometry:{type:'Point', coordinates:p}}); map.setPaintProperty('car3d','model-rotation',['literal',[0,0,ROT_SIGN*hd+ROT_OFF]]); }
+  if (VIDEO.model){ map.getSource('carpt').setData({type:'Feature', properties:{}, geometry:{type:'Point', coordinates:p}}); map.setPaintProperty('car3d','model-rotation',['literal',[0,0, qs.has('dbg') ? Number(qs.get('rz')) : ROT_SIGN*hd+ROT_OFF]]); }
   const clock=6*3600+st.T, hr=clock/3600;
   const preset = st.phase==='outro' ? 'night' : presetFor(hr);
   if (preset!==lastPreset){ map.setConfigProperty('basemap','lightPreset',preset); lastPreset=preset; }

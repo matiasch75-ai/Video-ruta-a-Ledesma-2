@@ -48,9 +48,10 @@ jobs:
       - name: Cuadros de prueba (3D)
         if: inputs.prueba && inputs.estilo == 'profesional-3d'
         run: |
-          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15,28 --qs "roff=90" --tag a_
-          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15,28 --qs "roff=-90" --tag b_
-          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15,28 --qs "roff=90&rot=1" --tag c_
+          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15 --qs "dbg=1&rz=0" --tag r0_
+          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15 --qs "dbg=1&rz=90" --tag r90_
+          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15 --qs "dbg=1&rz=180" --tag r180_
+          node render-pro.mjs --fmt v --dur ${{ inputs.duracion }} --out salida --stills 15 --qs "dbg=1&rz=270" --tag r270_
 
       - name: Renderizar vertical
         if: ${{ !inputs.prueba && (inputs.formato == 'vertical' || inputs.formato == 'ambos') }}
