@@ -107,7 +107,7 @@ const STOPS = [
 const TOLLS = [['Peaje Arroyo Tegua',[-64.33,-32.80]],['Peaje Piedras Moras',[-64.29,-32.20]],['Peaje Bouwer',[-64.20,-31.56]],['Peaje Juárez Celman',[-64.16,-31.27]]].map(t=>({n:t[0],ll:t[1]}));
 const VIA = [STOPS[0].ll, STOPS[1].ll, STOPS[2].ll, [-64.50159,-26.288198], STOPS[4].ll, STOPS[5].ll, STOPS[6].ll, STOPS[7].ll];
 const ROT_SIGN = Number(new URLSearchParams(location.search).get('rot')||'-1');
-const ROT_OFF = Number(new URLSearchParams(location.search).get('roff')||'90');
+const ROT_OFF = Number(new URLSearchParams(location.search).get('roff')||'0');
 const TAGCOL = {go:'#2f7bff', fuel:'#22c55e', work:'#f59e0b', toll:'#3b82f6', prov:'#94a3b8', sun:'#a855f7'};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -220,7 +220,7 @@ async function init(){
   map.addLayer({id:'route-ahead', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],4,1.5,10,4,13,7],'line-opacity':0.5,'line-dasharray':[1.2,2],'line-emissive-strength':1}});
   map.addLayer({id:'route-glow', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#38bdf8','line-width':['interpolate',['linear'],['zoom'],4,6,10,22,13,34],'line-blur':['interpolate',['linear'],['zoom'],4,4,10,14,13,20],'line-opacity':0.55,'line-emissive-strength':1,'line-trim-offset':[0,1]}});
   map.addLayer({id:'route-done', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-width':['interpolate',['linear'],['zoom'],4,2.5,10,7,13,11],'line-emissive-strength':1,'line-gradient':['interpolate',['linear'],['line-progress'],0,'#2f7bff',0.5,'#38d6ff',1,'#7dd3fc'],'line-trim-offset':[0,1]}});
-  STOPS.forEach(s=>{ new mapboxgl.Marker({element:pinEl(s), anchor:'bottom'}).setLngLat(s.ll).addTo(map); });
+  STOPS.forEach(s=>{ s.pin=pinEl(s); new mapboxgl.Marker({element:s.pin, anchor:'bottom'}).setLngLat(ptAt(s.km)).addTo(map); });
   const carEl=document.createElement('div'); carEl.style.cssText='width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.55) 0%,rgba(47,123,255,.25) 35%,rgba(47,123,255,0) 70%)';
   try{
     map.addModel('car', CAR_GLB);
@@ -280,6 +280,7 @@ async function frame(vt){
   const clock=6*3600+st.T, hr=clock/3600;
   const preset = st.phase==='outro' ? 'night' : presetFor(hr);
   if (preset!==lastPreset){ map.setConfigProperty('basemap','lightPreset',preset); lastPreset=preset; }
+  STOPS.forEach(s=>{ s.pin.style.opacity = st.phase==='outro' ? 1 : clamp((Math.abs(st.km-s.km)-2)/4,0,1); });
   hud(st, clock);
   overlay(st, vt);
   await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true; res();} }; map.once('idle', fin); setTimeout(fin, 9000); map.triggerRepaint(); });
