@@ -312,6 +312,9 @@ async function frame(vt){
   if (st.phase==='outro'){ map.setPaintProperty('route-done','line-gradient',['interpolate',['linear'],['line-progress'],0,'#2f7bff',0.5,'#38d6ff',1,'#a5f3fc']); }
   else { const h=Math.max(prog,0.02), a=Math.max(0.0001,h-0.08), b=Math.max(a+0.0001,h-0.012);
     map.setPaintProperty('route-done','line-gradient',['interpolate',['linear'],['line-progress'],0,'#1d4ed8',a,'#2f7bff',b,'#38d6ff',Math.min(0.9999,Math.max(b+0.0001,h)),'#ffffff',1,'#ffffff']); }
+  const carA = st.phase==='intro' ? clamp((st.p-0.82)/0.12,0,1) : 1;
+  if (VIDEO.model!==false && map.getLayer('car3d')) map.setPaintProperty('car3d','model-opacity',carA);
+  carMarker.getElement().style.opacity=carA;
   const pulse=(vt%1.6)/1.6, pulse2=((vt+0.8)%1.6)/1.6;
   [['r1',pulse],['r2',pulse2]].forEach(([id,q])=>{ const el=document.getElementById(id); if (el){ const sz=60+q*150; el.style.width=sz+'px'; el.style.height=sz+'px'; el.style.opacity=(1-q)*0.8; } });
   const p=ptAt(st.km), hd=headingAt(Math.min(st.km,L-0.7)); carMarker.setLngLat(p).setRotation(hd);
