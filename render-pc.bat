@@ -36,6 +36,13 @@ if not exist token.txt (
   call echo %%TK%%>token.txt
 )
 set /p MAPBOX_TOKEN=<token.txt
+echo %MAPBOX_TOKEN%| findstr /b "pk." >nul
+if errorlevel 1 (
+  echo  La clave guardada no empieza con pk. - la borro. Volve a abrir render-pc.bat y pega la clave de Mapbox.
+  del token.txt
+  pause
+  exit /b
+)
 
 if not exist node_modules\playwright (
   echo  Preparando el navegador de render ^(solo la primera vez^)...
