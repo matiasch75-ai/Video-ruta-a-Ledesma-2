@@ -31,7 +31,10 @@ if (has('encode')) {
 const token = process.env.MAPBOX_TOKEN || '';
 if (!token) { console.error('Falta el secreto MAPBOX_TOKEN en el repositorio (Settings → Secrets and variables → Actions).'); process.exit(1); }
 const vp = fmt === 'h' ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 };
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const gpu = has('gpu');
+const browser = await chromium.launch(gpu
+  ? { headless: false, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-zero-copy', '--use-angle=d3d11', '--window-position=0,0', '--force-device-scale-factor=1'] }
+  : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1 });
 page.setDefaultTimeout(180000);
 let errs = 0;
@@ -40,6 +43,7 @@ page.on('console', m => { if (m.type() === 'error' && errs++ < 20) console.log('
 await page.goto(pathToFileURL(resolve('pro.html')).href + '?fmt=' + fmt + '&token=' + encodeURIComponent(token) + (extra ? '&' + extra : ''), { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
 await page.evaluate(() => window.__init());
+if (gpu) console.log('GPU:', await page.evaluate(() => { const c=document.createElement('canvas').getContext('webgl'); const d=c&&c.getExtension('WEBGL_debug_renderer_info'); return d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'desconocida'; }));
 const total = await page.evaluate(([d, f]) => window.__setup(d, f), [dur, fps]);
 
 if (stills) {

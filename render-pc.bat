@@ -1,0 +1,71 @@
+@echo off
+chcp 65001 >nul
+setlocal
+cd /d "%~dp0"
+title Video ruta Ledesma 3D - render en esta PC
+echo.
+echo  ===============================================
+echo   Video 3D Rio Cuarto - Ledesma  (render local)
+echo  ===============================================
+echo.
+
+set FALTA=0
+where node >nul 2>nul
+if errorlevel 1 (
+  echo  Falta Node.js. Instalando con winget...
+  winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements
+  set FALTA=1
+)
+where ffmpeg >nul 2>nul
+if errorlevel 1 (
+  echo  Falta ffmpeg. Instalando con winget...
+  winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements
+  set FALTA=1
+)
+if "%FALTA%"=="1" (
+  echo.
+  echo  Listo lo que faltaba. CERRA esta ventana y volve a abrir render-pc.bat
+  echo  para que Windows reconozca los programas nuevos.
+  pause
+  exit /b
+)
+
+if not exist token.txt (
+  echo  Pega la clave de Mapbox ^(empieza con pk.^) y apreta Enter:
+  set /p TK=
+  call echo %%TK%%>token.txt
+)
+set /p MAPBOX_TOKEN=<token.txt
+
+if not exist node_modules\playwright (
+  echo  Preparando el navegador de render ^(solo la primera vez^)...
+  call npm install --no-save playwright@1.49.1
+)
+call npx playwright install chromium
+
+echo.
+set FMT=v
+set /p FMT= Formato: v = vertical, h = horizontal  [v]: 
+set DUR=60
+set /p DUR= Duracion en segundos: 30, 45, 60 o 75  [60]: 
+set FPS=30
+set /p FPS= Cuadros por segundo: 30 o 60  [30]: 
+
+if exist cuadros_%FMT% rmdir /s /q cuadros_%FMT%
+echo.
+echo  Renderizando... se abre una ventana del navegador: no la cierres.
+node render-pro.mjs --gpu --fmt %FMT% --dur %DUR% --fps %FPS% --frames cuadros_%FMT%
+if errorlevel 1 goto error
+node render-pro.mjs --encode --fmt %FMT% --fps %FPS% --frames cuadros_%FMT% --out salida
+if errorlevel 1 goto error
+rmdir /s /q cuadros_%FMT%
+echo.
+echo  LISTO. El video esta en la carpeta "salida".
+start "" "%~dp0salida"
+pause
+exit /b
+
+:error
+echo.
+echo  Hubo un error. Saca una captura de esta ventana y mandasela a Claude.
+pause

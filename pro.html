@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#050912;overflow:hidden;font-family:In
 #map{position:absolute;inset:0}
 .mapboxgl-ctrl-logo,.mapboxgl-ctrl-attrib{opacity:.55}
 .panel{background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#hud{position:absolute;left:4%;right:4%;top:3.2%;display:grid;gap:14px}
+#hud{z-index:5;position:absolute;left:4%;right:4%;top:3.2%;display:grid;gap:14px}
 #top{display:flex;justify-content:space-between;align-items:flex-end;padding:22px 28px}
 .date{font:600 22px Inter;color:var(--muted);letter-spacing:.02em}
 #clock{font:700 118px/0.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;background:#050912;overflow:hidden;font-family:In
 .cell .v{font:700 40px/1.08 "Barlow Condensed",sans-serif}
 .gauge{height:12px;border-radius:7px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}
 .gauge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#7ee787)}
-#bottom{position:absolute;left:4%;right:4%;bottom:3%;display:grid;gap:14px}
+#bottom{z-index:5;position:absolute;left:4%;right:4%;bottom:3%;display:grid;gap:14px}
 #call{padding:22px 26px;border-left:10px solid var(--blue);opacity:0;transform:translateY(16px)}
 #call .tag{display:inline-block;font:700 20px "Barlow Condensed";letter-spacing:.06em;padding:3px 12px;border-radius:8px;background:var(--blue);color:#fff;margin-right:10px}
 #call .meta{font:600 22px Inter;color:var(--muted)}
@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;background:#050912;overflow:hidden;font-family:In
 .tick{position:absolute;top:-6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:3px solid #fff;background:#0b1222}
 .tick.on{background:var(--cyan)}
 .ends{display:flex;justify-content:space-between;font:600 19px Inter;color:var(--muted);margin-top:12px}
-#mini{position:absolute;right:4%;top:21%;width:170px;height:300px;padding:10px}
+#mini{z-index:5;position:absolute;right:4%;top:21%;width:170px;height:300px;padding:10px}
 #mini svg{width:100%;height:100%}
 .pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .pin b{font:700 26px "Barlow Condensed";background:rgba(9,15,28,.82);border:1px solid var(--edge);color:#fff;padding:4px 14px;border-radius:12px;white-space:nowrap}
@@ -48,11 +48,29 @@ html,body{margin:0;height:100%;background:#050912;overflow:hidden;font-family:In
 .pin u{width:18px;height:18px;border-radius:50%;border:4px solid #fff;margin-top:-4px;text-decoration:none}
 .toll b{font-size:20px;padding:2px 10px;background:rgba(23,70,160,.9)}
 #car{width:64px;height:64px;pointer-events:none}
-#ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;opacity:0;background:radial-gradient(ellipse at center,rgba(5,9,18,.55),rgba(5,9,18,.88))}
+#ov{z-index:8;position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;opacity:0;background:radial-gradient(ellipse at center,rgba(5,9,18,.55),rgba(5,9,18,.88))}
 #ov h1{font:700 150px/0.95 "Barlow Condensed";margin:0 0 18px;letter-spacing:-.01em}
 #ov h1 span{color:var(--cyan)}
 #ov p{font:600 40px/1.35 Inter;margin:6px 0;color:#dbe7ff}
 #ov .line{width:220px;height:6px;border-radius:3px;margin:26px auto;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+#grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+#call{transform-origin:left bottom}
+#call .head{display:flex;align-items:center;gap:14px}
+#call .ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;flex:none}
+#call .ico svg{width:32px;height:32px}
+#call .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:14px;overflow:hidden}
+#call .bar i{display:block;height:100%;width:0}
+#lt{position:absolute;left:0;right:0;top:44%;pointer-events:none;opacity:0;text-align:left;padding-left:6%}
+#lt .k{font:600 24px Inter;letter-spacing:.32em;color:#cfe3ff;text-transform:uppercase}
+#lt .t{font:700 104px/0.95 "Barlow Condensed";color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.55);white-space:nowrap}
+#lt .b{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cyan),rgba(56,214,255,0));margin-top:14px}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;border:4px solid rgba(125,211,252,.9);transform:translate(-50%,-50%)}
+#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px;text-align:left}
+#stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 24px}
+#stats b{display:block;font:700 66px/1 "Barlow Condensed";color:#fff;font-variant-numeric:tabular-nums}
+#stats span{font:600 22px Inter;color:#b9c9e6}
+#ov .kicker{font:600 26px Inter;letter-spacing:.35em;color:#9fdcff;text-transform:uppercase;margin-bottom:16px}
 body.hz #hud{left:2.5%;right:auto;width:34%;top:4%}
 body.hz #row{grid-template-columns:1fr 1fr}
 body.hz #row .cell:first-child{grid-column:1/-1}
@@ -83,6 +101,7 @@ body.hz #ov h1{font-size:130px}
     <div class="ends"><span>Río Cuarto</span><span id="nextLbl">Próxima: Jesús María</span><span>Ledesma</span></div>
   </div>
 </div>
+<div id="grade"></div><div id="vig"></div><div id="lt"><div class="k">Entrando a</div><div class="t" id="ltt"></div><div class="b" id="ltb"></div></div>
 <div id="ov"></div>
 
 <script>
@@ -106,6 +125,15 @@ const STOPS = [
 ];
 const TOLLS = [['Peaje Arroyo Tegua',[-64.33,-32.80]],['Peaje Piedras Moras',[-64.29,-32.20]],['Peaje Bouwer',[-64.20,-31.56]],['Peaje Juárez Celman',[-64.16,-31.27]]].map(t=>({n:t[0],ll:t[1]}));
 const VIA = [STOPS[0].ll, STOPS[1].ll, STOPS[2].ll, [-64.50159,-26.288198], STOPS[4].ll, STOPS[5].ll, STOPS[6].ll, STOPS[7].ll];
+const ICONS = {
+  fuel:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M3 21h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><rect x="7" y="6" width="5" height="4" rx="1"/></svg>',
+  toll:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9h6v12"/><path d="M3 9h8"/><path d="M10 13h11"/><path d="M14 13v-2M18 13v-2"/><path d="M4 5l3-2 3 2"/></svg>',
+  work:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 17H3z"/><path d="M8.5 14h7M10 10.5h4"/></svg>',
+  prov:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 18h18M6 18a6 6 0 0 1 12 0"/><path d="M12 6V4M5.6 8.6 4.2 7.2M18.4 8.6l1.4-1.4M3 14H1M23 14h-2"/></svg>',
+  go:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+};
+const easeOutBack = t => { const c1=1.70158, c3=c1+1; return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); };
 const ROT_SIGN = Number(new URLSearchParams(location.search).get('rot')||'1');
 const ROT_OFF = Number(new URLSearchParams(location.search).get('roff')||'0');
 const WAIT_MS = Number(new URLSearchParams(location.search).get('wait')||'3500');
@@ -165,7 +193,7 @@ function kmAtDriveT(t){ // inverse of trip time (incl. waits) -> km
   return L;
 }
 function setupVideo(total, fps){
-  const INTRO=3.2, OUTRO=4.2, DW={1:1.9, 2:2.4, 4:1.9}, ARR=1.2;
+  const INTRO=6.0, OUTRO=6.5, DW={1:1.9, 2:2.4, 4:1.9}, ARR=1.2;
   const dwellSum=Object.values(DW).reduce((a,b)=>a+b,0)+ARR;
   const drive=Math.max(10,total-INTRO-OUTRO-dwellSum);
   Object.assign(VIDEO,{INTRO,OUTRO,DW,ARR,drive,total:INTRO+drive+dwellSum+OUTRO,fps});
@@ -218,11 +246,12 @@ async function init(){
   map.addSource('dem',{type:'raster-dem', tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding:'terrarium', tileSize:256, maxzoom:13});
   map.setTerrain({source:'dem', exaggeration:1.7});
   map.addSource('route',{type:'geojson', lineMetrics:true, data:{type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:COORDS}}});
-  map.addLayer({id:'route-ahead', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],4,1.5,10,4,13,7],'line-opacity':0.5,'line-dasharray':[1.2,2],'line-emissive-strength':1}});
+  map.addLayer({id:'route-ahead', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#e8f4ff','line-width':['interpolate',['linear'],['zoom'],4,2,10,4.5,13,7],'line-opacity':0.55,'line-emissive-strength':1,'line-trim-offset':[0,1]}});
   map.addLayer({id:'route-glow', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#38bdf8','line-width':['interpolate',['linear'],['zoom'],4,6,10,22,13,34],'line-blur':['interpolate',['linear'],['zoom'],4,4,10,14,13,20],'line-opacity':0.55,'line-emissive-strength':1,'line-trim-offset':[0,1]}});
   map.addLayer({id:'route-done', type:'line', source:'route', slot:'top', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-width':['interpolate',['linear'],['zoom'],4,2.5,10,7,13,11],'line-emissive-strength':1,'line-gradient':['interpolate',['linear'],['line-progress'],0,'#2f7bff',0.5,'#38d6ff',1,'#7dd3fc'],'line-trim-offset':[0,1]}});
   STOPS.forEach(s=>{ s.pin=pinEl(s); new mapboxgl.Marker({element:s.pin, anchor:'bottom'}).setLngLat(ptAt(s.km)).addTo(map); });
-  const carEl=document.createElement('div'); carEl.style.cssText='width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.55) 0%,rgba(47,123,255,.25) 35%,rgba(47,123,255,0) 70%)';
+  const carEl=document.createElement('div'); carEl.style.cssText='position:relative;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.5) 0%,rgba(47,123,255,.2) 30%,rgba(47,123,255,0) 62%)';
+  carEl.innerHTML='<div class="ring" id="r1"></div><div class="ring" id="r2"></div>';
   try{
     map.addModel('car', CAR_GLB);
     map.addSource('carpt',{type:'geojson', data:{type:'Feature', properties:{}, geometry:{type:'Point', coordinates:COORDS[0]}}});
@@ -252,7 +281,7 @@ function camFor(st){
   const zC = hz?9.2:9.5, zN = hz?11.0:11.3;
   const near = Math.max(...STOPS.map(s=>Math.exp(-(((st.km-s.km)/13)**2))));
   let zoom = zC+(zN-zC)*near, bearing=bearingAt(st.km), pitch=64;
-  if (st.phase==='dwell' || st.phase==='arrive'){ zoom=zN+0.25; bearing+= (st.f||0)*28 - 6; }
+  if (st.phase==='dwell' || st.phase==='arrive'){ const f=smooth(st.f||0); zoom=zN+0.15+0.35*Math.sin(Math.PI*f); bearing+= f*70 - 20; pitch=66; }
   const pad = hz ? {left:window.innerWidth*0.30, top:H*0.18, right:0, bottom:0} : {top:H*0.34, bottom:H*0.02, left:0, right:0};
   return {center:ptAt(st.km), zoom, bearing, pitch, padding:pad};
 }
@@ -262,26 +291,39 @@ const lerpAng=(a,b,t)=>{let d=((b-a+540)%360)-180; return a+d*t;};
 async function frame(vt){
   const st=stateAt(vt);
   let cam;
+  const ovCam = () => { if (!VIDEO.ovc){ const b=COORDS.reduce((b,c)=>b.extend(c), new mapboxgl.LngLatBounds(COORDS[0],COORDS[0])); const o=map.cameraForBounds(b,{padding:FMT==='h'?{top:120,bottom:120,left:760,right:160}:{top:560,bottom:300,left:120,right:120}, pitch:42, bearing:-14}); VIDEO.ovc={center:[o.center.lng,o.center.lat], zoom:o.zoom}; } return VIDEO.ovc; };
   if (st.phase==='intro'){
-    const start=camFor({phase:'drive',km:0}); const e=smooth(clamp((st.p-0.12)/0.88,0,1));
-    cam={center:[lerp(-63.5,start.center[0],e), lerp(-31.0,start.center[1],e)], zoom:lerp(4.2,start.zoom,e**1.6), bearing:lerpAng(0,start.bearing,e), pitch:lerp(0,start.pitch,e), padding:start.padding};
+    const start=camFor({phase:'drive',km:0}), ov=ovCam(), p=st.p;
+    if (p<0.38){ const e=smooth(p/0.38); cam={center:[lerp(-62.0,ov.center[0],e), lerp(-27.0,ov.center[1],e)], zoom:lerp(2.6,ov.zoom,e), bearing:lerp(0,-14,e), pitch:lerp(0,42,e), padding:{top:0,bottom:0,left:0,right:0}}; }
+    else if (p<0.66){ const e=(p-0.38)/0.28; cam={center:ov.center, zoom:ov.zoom+0.15*e, bearing:-14+8*e, pitch:42, padding:{top:0,bottom:0,left:0,right:0}}; }
+    else { const e=smooth((p-0.66)/0.34); cam={center:[lerp(ov.center[0],start.center[0],e), lerp(ov.center[1],start.center[1],e)], zoom:lerp(ov.zoom+0.15,start.zoom,e**1.3), bearing:lerpAng(-6,start.bearing,e), pitch:lerp(42,start.pitch,e), padding:{top:start.padding.top*e,bottom:start.padding.bottom*e,left:start.padding.left*e,right:start.padding.right*e}}; }
   } else if (st.phase==='outro'){
-    const endc=camFor({phase:'arrive',km:L,f:1});
-    const ov=map.cameraForBounds(COORDS.reduce((b,c)=>b.extend(c), new mapboxgl.LngLatBounds(COORDS[0],COORDS[0])), {padding:FMT==='h'?{top:120,bottom:120,left:700,right:120}:{top:520,bottom:260,left:90,right:90}, pitch:38, bearing:-12});
-    const e=smooth(clamp(st.p/0.75,0,1));
-    cam={center:[lerp(endc.center[0],ov.center.lng,e), lerp(endc.center[1],ov.center.lat,e)], zoom:lerp(endc.zoom,ov.zoom,e), bearing:lerpAng(endc.bearing,-12,e), pitch:lerp(endc.pitch,38,e), padding:{top:0,bottom:0,left:0,right:0}};
+    const endc=camFor({phase:'arrive',km:L,f:1}), ov=ovCam();
+    const e=smooth(clamp(st.p/0.55,0,1)), orb=smooth(clamp((st.p-0.4)/0.6,0,1));
+    cam={center:[lerp(endc.center[0],ov.center[0],e), lerp(endc.center[1],ov.center[1],e)], zoom:lerp(endc.zoom,ov.zoom,e), bearing:lerpAng(endc.bearing,-14,e)+orb*22, pitch:lerp(endc.pitch,42,e)+orb*10, padding:{top:endc.padding.top*(1-e),bottom:endc.padding.bottom*(1-e),left:endc.padding.left*(1-e),right:endc.padding.right*(1-e)}};
   } else cam=camFor(st);
   if (qs.has('dbg')){ cam.bearing=0; cam.pitch=40; cam.zoom=13.2; }
   map.jumpTo(cam);
-  const prog=clamp(st.km/L,0,1);
-  map.setPaintProperty('route-done','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
-  map.setPaintProperty('route-glow','line-trim-offset',[prog>=0.9999?0.9999:prog,1]);
+  const prog=clamp(st.km/L,0,1), tp=prog>=0.9999?0.9999:prog;
+  const reveal = st.phase==='intro' ? smooth(clamp((st.p-0.36)/0.3,0,1)) : 1;
+  map.setPaintProperty('route-ahead','line-trim-offset',[reveal>=0.9999?0.9999:Math.max(reveal,0.0001),1]);
+  map.setPaintProperty('route-done','line-trim-offset',[tp,1]);
+  map.setPaintProperty('route-glow','line-trim-offset',[tp,1]);
+  if (st.phase==='outro'){ map.setPaintProperty('route-done','line-gradient',['interpolate',['linear'],['line-progress'],0,'#2f7bff',0.5,'#38d6ff',1,'#a5f3fc']); }
+  else { const h=Math.max(prog,0.02), a=Math.max(0.0001,h-0.08), b=Math.max(a+0.0001,h-0.012);
+    map.setPaintProperty('route-done','line-gradient',['interpolate',['linear'],['line-progress'],0,'#1d4ed8',a,'#2f7bff',b,'#38d6ff',Math.min(0.9999,Math.max(b+0.0001,h)),'#ffffff',1,'#ffffff']); }
+  const pulse=(vt%1.6)/1.6, pulse2=((vt+0.8)%1.6)/1.6;
+  [['r1',pulse],['r2',pulse2]].forEach(([id,q])=>{ const el=document.getElementById(id); if (el){ const sz=60+q*150; el.style.width=sz+'px'; el.style.height=sz+'px'; el.style.opacity=(1-q)*0.8; } });
   const p=ptAt(st.km), hd=headingAt(Math.min(st.km,L-0.7)); carMarker.setLngLat(p).setRotation(hd);
   if (VIDEO.model){ map.getSource('carpt').setData({type:'Feature', properties:{}, geometry:{type:'Point', coordinates:p}}); map.setPaintProperty('car3d','model-rotation',['literal',[0,0, qs.has('dbg') ? Number(qs.get('rz')) : ROT_SIGN*hd+ROT_OFF]]); }
   const clock=6*3600+st.T, hr=clock/3600;
   const preset = st.phase==='outro' ? 'night' : presetFor(hr);
   if (preset!==lastPreset){ map.setConfigProperty('basemap','lightPreset',preset); lastPreset=preset; }
-  STOPS.forEach(s=>{ const a = st.phase==='outro' ? 1 : clamp((Math.abs(st.km-s.km)-2)/4,0,1); for (const c of s.pin.children) c.style.opacity=a; });
+  STOPS.forEach(s=>{ let a = st.phase==='outro' ? 1 : clamp((Math.abs(st.km-s.km)-2)/4,0,1), sc=1;
+    if (st.phase==='intro'){ const r=clamp((reveal - s.km/L)/0.06,0,1); a=Math.min(1,r)*(st.p<0.7?1:clamp((Math.abs(st.km-s.km)-2)/4,0,1)); sc=0.6+0.4*easeOutBack(r); }
+    for (const c of s.pin.children){ c.style.opacity=a; c.style.transform='scale('+sc+')'; c.style.transformOrigin='50% 100%'; } });
+  const g=$('grade'); const gr = hr<6.7 ? ['#ff9a5a',0.55*(1-clamp((hr-6.2)/0.5,0,1))+0.15] : hr<18.8 ? ['#fff3d6',0.12] : hr<20.2 ? ['#ff7a3d',0.15+0.4*clamp((hr-18.8)/1.0,0,1)] : hr<20.8 ? ['#8b5cf6',0.45] : ['#1e3a8a',0.5];
+  g.style.background=gr[0]; g.style.opacity = st.phase==='outro' ? 0.35 : gr[1];
   hud(st, clock);
   overlay(st, vt);
   await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true; res();} }; map.once('idle', fin); const t0=performance.now(); const poll=()=>{ if (done) return; if (performance.now()-t0>WAIT_MS) return fin(); if (map.areTilesLoaded() && performance.now()-t0>120) return fin(); setTimeout(poll, 60); }; setTimeout(poll, 60); map.triggerRepaint(); });
@@ -310,20 +352,30 @@ function overlay(st, vt){
   // callout
   let best=null, alpha=0;
   if (st.phase!=='intro' && st.phase!=='outro'){
-    for (const e of EVENTS){ const d=st.km-e.k; if (d>=e.win[0] && d<=e.win[1]){ const a=Math.min(1,(d-e.win[0])/3,(e.win[1]-d)/3); const pri=(e.stop!=null?3:e.type==='sun'?2:1); if (!best || pri>best.pri || (pri===best.pri && Math.abs(d)<Math.abs(st.km-best.e.k))){ best={e,pri}; alpha=a; } } }
+    for (const e of EVENTS){ if (e.type==='prov') continue; const d=st.km-e.k; if (d>=e.win[0] && d<=e.win[1]){ const a=Math.min(1,(d-e.win[0])/3,(e.win[1]-d)/3); const pri=(e.stop!=null?3:e.type==='sun'?2:1); if (!best || pri>best.pri || (pri===best.pri && Math.abs(d)<Math.abs(st.km-best.e.k))){ best={e,pri,d}; alpha=a; } } }
     if (st.phase==='dwell' || st.phase==='arrive'){ const e=EVENTS.find(x=>x.stop===(st.stop!=null?st.stop:7)); best={e,pri:9}; alpha=1; }
   }
   const c=$('call');
   if (best){ const e=best.e; const col=TAGCOL[e.type]||'#2f7bff';
-    const key=e.title; if (c.dataset.k!==key){ c.dataset.k=key; c.innerHTML='<div><span class="tag" style="background:'+col+'">'+esc(e.tag)+'</span><span class="meta">km '+Math.round(e.k*SCALE)+'</span></div><div class="tt">'+esc(e.title)+'</div><ul>'+e.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'; c.style.borderLeftColor=col; }
-    c.style.opacity=alpha; c.style.transform='translateY('+(1-alpha)*16+'px)';
+    const key=e.title; if (c.dataset.k!==key){ c.dataset.k=key; c.innerHTML='<div class="head"><div class="ico" style="background:'+col+'">'+(ICONS[e.type]||ICONS.go)+'</div><div><span class="tag" style="background:'+col+'">'+esc(e.tag)+'</span><span class="meta">km '+Math.round(e.k*SCALE)+'</span><div class="tt">'+esc(e.title)+'</div></div></div><ul>'+e.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="bar"><i style="background:'+col+'"></i></div>'; c.style.borderLeftColor=col; }
+    const ea=easeOutBack(clamp(alpha,0,1)); c.style.opacity=clamp(alpha*1.4,0,1); c.style.transform='translateX('+((1-ea)*-60)+'px) scale('+(0.94+0.06*ea)+')';
+    const bi=c.querySelector('.bar i'); if (bi){ const fr = (st.phase==='dwell'||st.phase==='arrive') ? (st.f||0) : clamp((best.d!=null?best.d:0 - e.win[0])/(e.win[1]-e.win[0]),0,1); bi.style.width=(100*clamp((best.d!=null? (best.d-e.win[0])/(e.win[1]-e.win[0]) : fr),0,1))+'%'; if (st.phase==='dwell'||st.phase==='arrive') bi.style.width=(100*(st.f||0))+'%'; }
   } else { c.style.opacity=0; }
+  // province lower third
+  const lt=$('lt'); let pv=null;
+  if (st.phase==='drive') for (const e of EVENTS){ if (e.type==='prov'){ const d=st.km-e.k; if (d>=-2 && d<=16){ pv={e,d}; } } }
+  if (pv){ const q=(pv.d+2)/18, a=Math.min(1,q/0.18,(1-q)/0.2); const ea=easeOutBack(clamp(a,0,1)); $('ltt').textContent=pv.e.title.replace('Entrando a ',''); lt.style.opacity=clamp(a,0,1); $('ltt').style.transform='translateX('+((1-ea)*-120)+'px)'; $('ltb').style.width=(30+70*clamp(q*1.6,0,1))+'%'; }
+  else lt.style.opacity=0;
   // intro / outro cards
   const ov=$('ov');
-  if (st.phase==='intro'){ const a=st.p<0.72?1:Math.max(0,1-(st.p-0.72)/0.28); ov.style.opacity=a; if (ov.dataset.k!=='i'){ ov.dataset.k='i'; ov.innerHTML='<div><h1>Río Cuarto <span>→</span><br>Ledesma</h1><div class="line"></div><p>25 de diciembre · 06:00</p><p>Matías y Evelin · 1.161 km</p></div>'; } }
-  else if (st.phase==='outro'){ const a=clamp((st.p-0.45)/0.3,0,1); ov.style.opacity=a; if (ov.dataset.k!=='o'){ ov.dataset.k='o'; ov.innerHTML='<div><h1>¡Llegamos!</h1><div class="line"></div><p>Libertador Gral. San Martín · 23:34</p><p>1.161 km · Casamiento 26/12</p></div>'; } }
+  if (st.phase==='intro'){ const a = st.p<0.06 ? st.p/0.06 : st.p<0.34 ? 1 : Math.max(0,1-(st.p-0.34)/0.1); ov.style.opacity=a; ov.style.background = 'radial-gradient(ellipse at center,rgba(5,9,18,.35),rgba(5,9,18,.75))';
+    if (ov.dataset.k!=='i'){ ov.dataset.k='i'; ov.innerHTML='<div><div class="kicker">Viaje en ruta · 25.12</div><h1 id="ih">Río Cuarto <span>→</span><br>Ledesma</h1><div class="line" id="il"></div><p>Matías y Evelin · 1.161 km · Yaris Cross</p></div>'; }
+    const tq=clamp(st.p/0.2,0,1); const ih=$('ih'); if (ih){ ih.style.letterSpacing=(0.2*(1-smooth(tq)))+'em'; ih.style.opacity=tq; } const il=$('il'); if (il) il.style.width=(40+180*smooth(tq))+'px'; }
+  else if (st.phase==='outro'){ const a=clamp((st.p-0.35)/0.2,0,1); ov.style.opacity=a; ov.style.background='radial-gradient(ellipse at center,rgba(5,9,18,.45),rgba(5,9,18,.82))';
+    if (ov.dataset.k!=='o'){ ov.dataset.k='o'; ov.innerHTML='<div><div class="kicker">Libertador Gral. San Martín · 23:34</div><h1>¡Llegamos!</h1><div class="line"></div><div id="stats"><div><b id="s1">0</b><span>km recorridos</span></div><div><b id="s2">0 h</b><span>de manejo</span></div><div><b id="s3">0</b><span>cargas de nafta</span></div><div><b id="s4">0</b><span>provincias</span></div></div><p style="margin-top:28px">Casamiento 26/12 · ¡A disfrutar!</p></div>'; }
+    const cq=smooth(clamp((st.p-0.45)/0.35,0,1)); $('s1').textContent=Math.round(1161*cq).toLocaleString('es-AR'); $('s2').textContent=(16*cq).toFixed(0)+' h '+String(Math.round(9*cq)).padStart(2,'0'); $('s3').textContent=Math.round(3*cq); $('s4').textContent=Math.round(5*cq); }
   else ov.style.opacity=0;
-  document.getElementById('hud').style.opacity = st.phase==='intro' ? clamp((st.p-0.6)/0.4,0,1) : st.phase==='outro' ? 1-clamp(st.p/0.4,0,1) : 1;
+  document.getElementById('hud').style.opacity = st.phase==='intro' ? clamp((st.p-0.8)/0.2,0,1) : st.phase==='outro' ? 1-clamp(st.p/0.3,0,1) : 1;
   document.getElementById('bottom').style.opacity = document.getElementById('hud').style.opacity;
   document.getElementById('mini').style.opacity = document.getElementById('hud').style.opacity;
 }
