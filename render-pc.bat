@@ -45,10 +45,9 @@ if errorlevel 1 (
 )
 
 if not exist node_modules\playwright (
-  echo  Preparando el navegador de render ^(solo la primera vez^)...
+  echo  Preparando el render ^(solo la primera vez^)...
   call npm install --no-save playwright@1.49.1
 )
-call npx playwright install chromium
 
 echo.
 set FMT=v

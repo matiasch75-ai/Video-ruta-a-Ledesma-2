@@ -32,9 +32,18 @@ const token = process.env.MAPBOX_TOKEN || '';
 if (!token) { console.error('Falta el secreto MAPBOX_TOKEN en el repositorio (Settings → Secrets and variables → Actions).'); process.exit(1); }
 const vp = fmt === 'h' ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 };
 const gpu = has('gpu');
-const browser = await chromium.launch(gpu
-  ? { headless: false, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-zero-copy', '--use-angle=d3d11', '--window-position=0,0', '--force-device-scale-factor=1'] }
-  : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const gpuArgs = ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-zero-copy', '--use-angle=d3d11', '--window-position=0,0', '--force-device-scale-factor=1'];
+let browser;
+if (gpu) {
+  // En la PC se usa el Chrome (o Edge) ya instalado: no hace falta descargar Chromium.
+  for (const channel of ['chrome', 'msedge']) {
+    try { browser = await chromium.launch({ channel, headless: false, args: gpuArgs }); console.log('Navegador:', channel); break; }
+    catch (e) { console.log('No se pudo abrir ' + channel + ': ' + e.message.split('\n')[0]); }
+  }
+  if (!browser) { console.error('No encontré Chrome ni Edge instalados.'); process.exit(1); }
+} else {
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+}
 const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1 });
 page.setDefaultTimeout(180000);
 let errs = 0;
