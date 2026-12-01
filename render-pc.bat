@@ -31,6 +31,12 @@ if "%FALTA%"=="1" (
 )
 
 if not exist token.txt (
+  set CLIP=
+  for /f "usebackq delims=" %%C in (`powershell -NoProfile -Command "(Get-Clipboard) -join ''"`) do set CLIP=%%C
+  call set CLIPPK=%%CLIP:~0,3%%
+  call :guardarclip
+)
+if not exist token.txt (
   echo  Pega la clave de Mapbox ^(empieza con pk.^) y apreta Enter:
   set /p TK=
   call echo %%TK%%>token.txt
@@ -51,11 +57,12 @@ if not exist node_modules\playwright (
 
 echo.
 set FMT=v
-set /p FMT= Formato: v = vertical, h = horizontal  [v]: 
+if not "%~1"=="" set FMT=%~1
 set DUR=60
-set /p DUR= Duracion en segundos: 30, 45, 60 o 75  [60]: 
+if not "%~2"=="" set DUR=%~2
 set FPS=30
-set /p FPS= Cuadros por segundo: 30 o 60  [30]: 
+if not "%~3"=="" set FPS=%~3
+echo  Formato %FMT% - %DUR% s - %FPS% cuadros por segundo
 
 if exist cuadros_%FMT% rmdir /s /q cuadros_%FMT%
 echo.
@@ -75,3 +82,8 @@ exit /b
 echo.
 echo  Hubo un error. Saca una captura de esta ventana y mandasela a Claude.
 pause
+exit /b
+
+:guardarclip
+if /i "%CLIPPK%"=="pk." (echo %CLIP%>token.txt& echo  Clave de Mapbox tomada del portapapeles.)
+exit /b
